@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.node.DelegatableNode
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -307,7 +308,7 @@ fun SkrivScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (onBack != null) {
-                BarAction(SkrivIcons.Back, "Back", onBack)
+                BarAction(SkrivIcons.Back, stringResource(R.string.ui_back), onBack)
                 Spacer(Modifier.width(4.dp))
             } else {
                 Spacer(Modifier.width(12.dp))
@@ -348,7 +349,7 @@ fun SearchBarScreen(
             Modifier.fillMaxWidth().height(64.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            BarAction(SkrivIcons.Back, "Back", onBack)
+            BarAction(SkrivIcons.Back, stringResource(R.string.ui_back), onBack)
             TextFieldMMD(
                 value = query,
                 onValueChange = onQueryChange,
@@ -369,7 +370,7 @@ fun SearchBarScreen(
                 ),
             )
             if (query.isNotEmpty()) {
-                BarAction(SkrivIcons.Close, "Clear") { onQueryChange("") }
+                BarAction(SkrivIcons.Close, stringResource(R.string.ui_clear)) { onQueryChange("") }
             }
             actions()
         }
@@ -489,7 +490,7 @@ fun SwitchRow(title: String, checked: Boolean, onChange: (Boolean) -> Unit, icon
 @Composable
 fun ChoiceRow(title: String, selected: Boolean, onClick: () -> Unit) =
     ListRow(title, bold = selected, onClick = onClick) {
-        if (selected) Icon(SkrivIcons.Check, "Selected", Modifier.size(26.dp), tint = Color.Black)
+        if (selected) Icon(SkrivIcons.Check, stringResource(R.string.ui_selected), Modifier.size(26.dp), tint = Color.Black)
     }
 
 @Composable
@@ -536,12 +537,12 @@ fun QrCodeView(payload: String, size: Dp = 220.dp) {
         if (bmp != null) {
             Image(
                 bitmap = bmp,
-                contentDescription = "Pairing QR code",
+                contentDescription = stringResource(R.string.ui_pairing_qr),
                 modifier = Modifier.fillMaxSize(),
                 filterQuality = FilterQuality.None,
             )
         } else {
-            TextMMD("QR error", style = MaterialTheme.typography.bodySmall)
+            TextMMD(stringResource(R.string.ui_qr_error), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

@@ -83,8 +83,8 @@ class TelephonyRepository(
             sm.activeSubscriptionInfoList.orEmpty().map {
                 UiSimSlot(
                     subscriptionId = it.subscriptionId,
-                    label = it.displayName?.toString()?.ifBlank { "SIM ${it.simSlotIndex + 1}" }
-                        ?: "SIM ${it.simSlotIndex + 1}",
+                    label = it.displayName?.toString()?.ifBlank { context.getString(R.string.app_sim_slot, it.simSlotIndex + 1) }
+                        ?: context.getString(R.string.app_sim_slot, it.simSlotIndex + 1),
                 )
             }
         }.getOrDefault(emptyList())
@@ -219,7 +219,7 @@ class TelephonyRepository(
                     val addresses = recipientIds.split(" ")
                         .mapNotNull { it.toLongOrNull() }
                         .mapNotNull { canonicalMap[it] }
-                        .ifEmpty { listOf("Unknown") }
+                        .ifEmpty { listOf(context.getString(R.string.app_unknown)) }
                     val isGroup = addresses.size > 1
                     val title = addresses.joinToString(", ") { resolveDisplayName(it, contacts) }
                     val telephonyUnread = if (isRead) 0 else countUnreadInThread(threadId)
@@ -294,8 +294,8 @@ class TelephonyRepository(
         val trimmed = body.trim()
         return when {
             trimmed.isNotEmpty() -> trimmed
-            attachments.any { it.mimeType.startsWith("image/") } -> "Photo"
-            attachments.isNotEmpty() -> "Attachment"
+            attachments.any { it.mimeType.startsWith("image/") } -> context.getString(R.string.app_photo)
+            attachments.isNotEmpty() -> context.getString(R.string.app_attachment)
             else -> ""
         }
     }
@@ -658,7 +658,7 @@ class TelephonyRepository(
                         UiSearchHit(
                             msgId = "sms:$id",
                             threadId = tid,
-                            threadTitle = threads[tid]?.title ?: "Conversation",
+                            threadTitle = threads[tid]?.title ?: context.getString(R.string.app_conversation),
                             body = body,
                             timeLabel = PhoneUtils.formatShortTime(ts),
                         ),
@@ -884,7 +884,7 @@ class TelephonyRepository(
             addAll(retrieved.to.filter { it.isNotBlank() })
             addAll(retrieved.cc.filter { it.isNotBlank() })
         }
-        val threadId = getOrCreateThreadId(allParticipants.toList().ifEmpty { listOf("Unknown") })
+        val threadId = getOrCreateThreadId(allParticipants.toList().ifEmpty { listOf(context.getString(R.string.app_unknown)) })
         val textBody = retrieved.parts
             .filter { it.contentType.equals("text/plain", ignoreCase = true) }
             .joinToString("\n") { it.data.toString(Charsets.UTF_8) }
@@ -923,7 +923,7 @@ class TelephonyRepository(
         postIncomingNotification(
             threadId = threadId,
             sender = retrieved.from ?: "MMS",
-            body = textBody.ifBlank { "Photo message" },
+            body = textBody.ifBlank { context.getString(R.string.app_photo_message) },
             conversationTitle = groupTitle,
             isGroup = isGroup,
             timestampMs = msgTimeMs,
@@ -1126,7 +1126,7 @@ class TelephonyRepository(
             )?.use { c ->
                 while (c.moveToNext()) {
                     val addr = c.getString(0).orEmpty()
-                    val text = c.getString(1).orEmpty().ifBlank { "New message" }
+                    val text = c.getString(1).orEmpty().ifBlank { context.getString(R.string.app_new_message) }
                     val ts = c.getLong(2)
                     items.add(Triple(resolveDisplayName(addr, contacts), text, ts))
                 }
@@ -1147,9 +1147,9 @@ class TelephonyRepository(
                     val (body, atts) = loadMmsParts(mmsId)
                     val preview = when {
                         body.isNotBlank() -> body.trim()
-                        atts.any { it.mimeType.startsWith("image/") } -> "Photo message"
-                        atts.isNotEmpty() -> "Attachment"
-                        else -> "New message"
+                        atts.any { it.mimeType.startsWith("image/") } -> context.getString(R.string.app_photo_message)
+                        atts.isNotEmpty() -> context.getString(R.string.app_attachment)
+                        else -> context.getString(R.string.app_new_message)
                     }
                     items.add(Triple(resolveDisplayName(fromAddr, contacts), preview, ts))
                 }
@@ -1179,7 +1179,7 @@ class TelephonyRepository(
         if (!nm.areNotificationsEnabled()) return
         val contacts = contactLookupMap()
         val senderName = resolveDisplayName(sender, contacts)
-        val displayBody = body.ifBlank { "New message" }
+        val displayBody = body.ifBlank { context.getString(R.string.app_new_message) }
         val openIntent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
             putExtra("open_thread_id", threadId)
@@ -1195,7 +1195,7 @@ class TelephonyRepository(
             .ifEmpty { listOf(Triple(senderName, displayBody, timestampMs)) }
         val latestTs = unreadItems.maxOfOrNull { it.third } ?: timestampMs
 
-        val me = Person.Builder().setName("You").build()
+        val me = Person.Builder().setName(context.getString(R.string.app_you)).build()
         val style = NotificationCompat.MessagingStyle(me)
             .setGroupConversation(isGroup)
         if (isGroup && !conversationTitle.isNullOrBlank()) {

@@ -61,6 +61,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
@@ -108,20 +109,20 @@ fun ConversationListScreen(
 ) {
     val haptics = LocalHapticFeedback.current
     SkrivScreen(
-        title = if (onBack != null) "Archived" else "Skriv",
+        title = if (onBack != null) stringResource(R.string.ui_archived) else "Skriv",
         onBack = onBack,
         actions = {
             if (onBack == null) {
-                BarAction(SkrivIcons.Search, "Search", onOpenSearch)
-                BarAction(SkrivIcons.Settings, "Settings", onOpenSettings)
-                BarPrimary(SkrivIcons.ChatPlus, "New message", onNewMessage)
+                BarAction(SkrivIcons.Search, stringResource(R.string.ui_search), onOpenSearch)
+                BarAction(SkrivIcons.Settings, stringResource(R.string.ui_settings), onOpenSettings)
+                BarPrimary(SkrivIcons.ChatPlus, stringResource(R.string.ui_new_message), onNewMessage)
             }
         },
     ) {
         Column(Modifier.weight(1f).fillMaxWidth()) {
             if (threads.isEmpty() && archivedCount == 0) {
                 TextMMD(
-                    text = if (onBack != null) "No archived conversations" else "No conversations yet. Tap + to write to someone.",
+                    text = if (onBack != null) stringResource(R.string.ui_no_archived_conversations) else stringResource(R.string.ui_no_conversations),
                     modifier = Modifier.padding(16.dp),
                     style = MaterialTheme.typography.bodyLarge,
                 )
@@ -164,10 +165,11 @@ fun ConversationListScreen(
                         val draftAtts = draftAttachments[thread.id].orEmpty()
                         val draftSummary = when {
                             draftText.isNotEmpty() -> draftText.replace('\n', ' ')
-                            draftAtts.size == 1 -> if (draftAtts[0].mimeType.startsWith("image/")) "Photo" else draftAtts[0].filename
-                            draftAtts.size > 1 -> "${draftAtts.size} attachments"
+                            draftAtts.size == 1 -> if (draftAtts[0].mimeType.startsWith("image/")) stringResource(R.string.ui_photo) else draftAtts[0].filename
+                            draftAtts.size > 1 -> stringResource(R.string.ui_attachments_count, draftAtts.size)
                             else -> null
                         }
+                        val draftPrefix = stringResource(R.string.ui_draft_prefix)
                         if (draftSummary != null || thread.snippet.isNotBlank() || thread.muted || unread) {
                             Row(
                                 Modifier.fillMaxWidth().padding(top = 2.dp),
@@ -177,7 +179,7 @@ fun ConversationListScreen(
                                     draftSummary != null -> TextMMD(
                                         text = buildAnnotatedString {
                                             withStyle(SpanStyle(fontWeight = FontWeight.Bold)) {
-                                                append("Draft: ")
+                                                append(draftPrefix)
                                             }
                                             withStyle(SpanStyle(fontStyle = FontStyle.Italic)) {
                                                 append(draftSummary)
@@ -203,7 +205,7 @@ fun ConversationListScreen(
                                     if (thread.muted) {
                                         Icon(
                                             SkrivIcons.Mute,
-                                            "Muted",
+                                            stringResource(R.string.ui_muted),
                                             Modifier.padding(end = if (unread) 6.dp else 0.dp).size(16.dp),
                                             tint = Color.Black,
                                         )
@@ -228,7 +230,7 @@ fun ConversationListScreen(
                 }
                 if (onBack == null && archivedCount > 0) {
                     item(key = "archived") {
-                        NavRow("Archived", "$archivedCount", onOpenArchived)
+                        NavRow(stringResource(R.string.ui_archived), "$archivedCount", onOpenArchived)
                     }
                 }
             }
@@ -243,14 +245,14 @@ fun ConversationListScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextMMD(
-                    "Set Skriv as default SMS app",
+                    stringResource(R.string.ui_default_sms_banner),
                     Modifier.weight(1f),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                BarAction(SkrivIcons.Close, "Dismiss", onDismissDefaultBanner)
+                BarAction(SkrivIcons.Close, stringResource(R.string.ui_dismiss), onDismissDefaultBanner)
             }
         }
     }
@@ -363,7 +365,7 @@ fun ChatScreen(
     }
 
     val chatLabel = when {
-        thread.isGroup -> "MMS · ${thread.recipients.size}"
+        thread.isGroup -> stringResource(R.string.ui_mms_group_label, thread.recipients.size)
         thread.recipients.firstOrNull() != null && thread.recipients.first() != thread.title ->
             thread.recipients.first()
         else -> "SMS"
@@ -386,9 +388,9 @@ fun ChatScreen(
         onTitle = onOpenDetails,
         actions = {
             if (callableNumber != null && onCall != null) {
-                BarAction(SkrivIcons.Phone, "Call") { onCall(callableNumber) }
+                BarAction(SkrivIcons.Phone, stringResource(R.string.ui_call)) { onCall(callableNumber) }
             }
-            BarAction(SkrivIcons.More, "Details", onOpenDetails)
+            BarAction(SkrivIcons.More, stringResource(R.string.ui_details), onOpenDetails)
         },
     ) {
         Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -521,7 +523,7 @@ private fun StagedDraftPreviewTile(
             if (thumb != null) {
                 Image(
                     bitmap = thumb!!,
-                    contentDescription = "Preview photo",
+                    contentDescription = stringResource(R.string.ui_preview_photo),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                 )
@@ -541,7 +543,7 @@ private fun StagedDraftPreviewTile(
                     .clickable(onClick = onRemove),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(SkrivIcons.Close, "Remove", Modifier.size(13.dp), tint = Color.White)
+                Icon(SkrivIcons.Close, stringResource(R.string.ui_remove), Modifier.size(13.dp), tint = Color.White)
             }
         }
     } else {
@@ -559,7 +561,7 @@ private fun StagedDraftPreviewTile(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            BarAction(SkrivIcons.Close, "Remove", onRemove)
+            BarAction(SkrivIcons.Close, stringResource(R.string.ui_remove), onRemove)
         }
     }
 }
@@ -685,7 +687,7 @@ private fun StillBubble(
                 msg.status == UiMessageStatus.Sent -> " ✓"
                 else -> ""
             }
-            val footer = if (failed) "Not sent. Tap to retry" else "${msg.timeLabel}$mark"
+            val footer = if (failed) stringResource(R.string.ui_not_sent_tap_retry) else "${msg.timeLabel}$mark"
             Spacer(Modifier.height(4.dp))
             if (failed) {
                 Box(
@@ -740,7 +742,7 @@ private fun BubblePhoto(
     } else {
         Image(
             bitmap = bmp!!,
-            contentDescription = attachment.filename ?: "Photo",
+            contentDescription = attachment.filename ?: stringResource(R.string.ui_photo),
             modifier = Modifier
                 .padding(bottom = 4.dp)
                 .widthIn(max = 260.dp)
@@ -787,7 +789,7 @@ private fun StillComposer(
             .padding(start = 4.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarAction(SkrivIcons.Attach, "Photo", onAttach)
+        BarAction(SkrivIcons.Attach, stringResource(R.string.ui_photo), onAttach)
         Box(
             Modifier
                 .weight(1f)
@@ -817,7 +819,7 @@ private fun StillComposer(
             )
             if (justOpened && !focused && draft.isEmpty()) DrawnCursor()
         }
-        SquareButton(SkrivIcons.Send, "Send", send)
+        SquareButton(SkrivIcons.Send, stringResource(R.string.ui_send), send)
     }
 }
 
@@ -866,12 +868,12 @@ fun NewMessageScreen(
     SearchBarScreen(
         query = query,
         onQueryChange = { query = it },
-        placeholder = "Name or number",
+        placeholder = stringResource(R.string.ui_name_or_number),
         onBack = onBack,
         actions = {
             if (selected.isNotEmpty() || query.any { it.isDigit() }) {
                 TextMMD(
-                    text = "Next",
+                    text = stringResource(R.string.ui_next),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier
@@ -886,7 +888,7 @@ fun NewMessageScreen(
     ) {
         if (selected.isNotEmpty()) {
             TextMMD(
-                text = "To (${selected.size}): ${selected.joinToString(", ")}",
+                text = stringResource(R.string.ui_to_recipients, selected.size, selected.joinToString(", ")),
                 style = MaterialTheme.typography.bodySmall,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
@@ -896,7 +898,7 @@ fun NewMessageScreen(
         LazyColumn(Modifier.fillMaxSize()) {
             if (query.trim().length >= 3 && query.any { it.isDigit() }) {
                 item(key = "add-raw") {
-                    ListRow("Add ${query.trim()}", onClick = {
+                    ListRow(stringResource(R.string.ui_add_recipient, query.trim()), onClick = {
                         val num = query.trim()
                         if (num !in selected) selected = selected + num
                         query = ""
@@ -918,9 +920,9 @@ fun NewMessageScreen(
                     },
                 ) {
                     if (isAdded) {
-                        Icon(SkrivIcons.Check, "Selected", Modifier.size(26.dp), tint = Color.Black)
+                        Icon(SkrivIcons.Check, stringResource(R.string.ui_selected), Modifier.size(26.dp), tint = Color.Black)
                     } else {
-                        BarAction(SkrivIcons.Plus, "Add to group") {
+                        BarAction(SkrivIcons.Plus, stringResource(R.string.ui_add_to_group)) {
                             if (c.phoneNormalized !in selected) selected = selected + c.phoneNormalized
                         }
                     }
@@ -950,38 +952,38 @@ fun ThreadDetailsScreen(
     SkrivScreen(
         title = thread.title,
         onBack = onBack,
-        label = if (thread.isGroup) "${thread.recipients.size} participants" else thread.recipients.firstOrNull(),
+        label = if (thread.isGroup) stringResource(R.string.ui_participants_count, thread.recipients.size) else thread.recipients.firstOrNull(),
         actions = {
             if (singleNumber != null && onCall != null) {
-                BarAction(SkrivIcons.Phone, "Call") { onCall(singleNumber) }
+                BarAction(SkrivIcons.Phone, stringResource(R.string.ui_call)) { onCall(singleNumber) }
             }
         },
     ) {
         LazyColumn(Modifier.fillMaxSize()) {
             item(key = "controls") {
                 if (singleNumber != null && onCall != null) {
-                    ListRow("Call", singleNumber, icon = SkrivIcons.Phone, onClick = { onCall(singleNumber) })
+                    ListRow(stringResource(R.string.ui_call), singleNumber, icon = SkrivIcons.Phone, onClick = { onCall(singleNumber) })
                 }
                 SwitchRow(
-                    title = "Mute",
+                    title = stringResource(R.string.ui_mute),
                     checked = thread.muted,
                     icon = if (thread.muted) SkrivIcons.Mute else SkrivIcons.Bell,
                     onChange = onToggleMute,
                 )
                 SwitchRow(
-                    title = "Pin",
+                    title = stringResource(R.string.ui_pin),
                     checked = thread.pinned,
                     icon = SkrivIcons.Pin,
                     onChange = onTogglePin,
                 )
                 SwitchRow(
-                    title = "Archive",
+                    title = stringResource(R.string.ui_archive),
                     checked = thread.archived,
                     icon = SkrivIcons.Archive,
                     onChange = onToggleArchive,
                 )
                 ListRow(
-                    title = if (confirming) "Tap again to delete" else "Delete conversation",
+                    title = if (confirming) stringResource(R.string.ui_tap_again_delete) else stringResource(R.string.ui_delete_conversation),
                     icon = SkrivIcons.Trash,
                     onClick = {
                         if (confirming) onDeleteThread() else confirming = true
@@ -1002,7 +1004,7 @@ fun ThreadDetailsScreen(
                         },
                     ) {
                         if (callable && onCall != null) {
-                            Icon(SkrivIcons.Phone, "Call", Modifier.size(22.dp), tint = Color.Black)
+                            Icon(SkrivIcons.Phone, stringResource(R.string.ui_call), Modifier.size(22.dp), tint = Color.Black)
                         }
                     }
                 }
@@ -1037,7 +1039,7 @@ fun SearchScreen(
     SearchBarScreen(
         query = query,
         onQueryChange = { query = it },
-        placeholder = "Search messages",
+        placeholder = stringResource(R.string.ui_search_messages),
         onBack = onBack,
     ) {
         LazyColumn(Modifier.fillMaxSize()) {
@@ -1079,35 +1081,35 @@ fun SettingsScreen(
     onToggleNotifications: (Boolean) -> Unit,
     onSelectSim: (Int) -> Unit,
 ) {
-    SkrivScreen(title = "Settings", onBack = onBack) {
+    SkrivScreen(title = stringResource(R.string.ui_settings), onBack = onBack) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             NavRow(
-                title = "Default SMS app",
-                detail = if (settings.isDefaultSmsApp) "Active" else "Off",
+                title = stringResource(R.string.ui_default_sms_app),
+                detail = if (settings.isDefaultSmsApp) stringResource(R.string.ui_active) else stringResource(R.string.ui_off),
                 onClick = onRequestDefaultSms,
             )
             if (settings.duraSpeedPresent) {
                 NavRow(
-                    title = "Background delivery",
-                    detail = if (settings.duraSpeedAllowed) "Allowed" else "Action needed",
+                    title = stringResource(R.string.ui_background_delivery),
+                    detail = if (settings.duraSpeedAllowed) stringResource(R.string.ui_allowed) else stringResource(R.string.ui_action_needed),
                     onClick = onOpenDuraSpeed,
                 )
             }
             NavRow(
-                title = "Desktop Sync",
+                title = stringResource(R.string.ui_desktop_sync),
                 detail = when {
-                    !settings.desktopSyncEnabled -> "Off"
-                    settings.desktopConnectedCount > 0 -> "${settings.desktopConnectedCount} connected"
-                    else -> "Listening"
+                    !settings.desktopSyncEnabled -> stringResource(R.string.ui_off)
+                    settings.desktopConnectedCount > 0 -> stringResource(R.string.ui_connected_count, settings.desktopConnectedCount)
+                    else -> stringResource(R.string.ui_listening)
                 },
                 onClick = onOpenDesktopSync,
             )
-            SwitchRow("Notifications", settings.notificationsEnabled, onToggleNotifications)
+            SwitchRow(stringResource(R.string.ui_notifications), settings.notificationsEnabled, onToggleNotifications)
 
             if (settings.sims.size > 1) {
                 for (sim in settings.sims) {
                     ChoiceRow(
-                        title = "SIM: ${sim.label}",
+                        title = stringResource(R.string.ui_sim_label, sim.label),
                         selected = settings.selectedSimId == sim.subscriptionId,
                         onClick = { onSelectSim(sim.subscriptionId) },
                     )
@@ -1127,7 +1129,7 @@ fun DuraSpeedScreen(
     onOpenDuraSpeed: () -> Unit,
     onMarkAllowed: () -> Unit,
 ) {
-    SkrivScreen(title = "Background delivery", onBack = onBack) {
+    SkrivScreen(title = stringResource(R.string.ui_background_delivery), onBack = onBack) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -1137,44 +1139,44 @@ fun DuraSpeedScreen(
         ) {
             if (!stoppedAtLabel.isNullOrBlank()) {
                 TextMMD(
-                    text = "DuraSpeed stopped Skriv at $stoppedAtLabel.",
+                    text = stringResource(R.string.ui_durespeed_stopped, stoppedAtLabel),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             } else if (returnedFromDuraSpeed && !allowed) {
                 TextMMD(
-                    text = "Did you switch Skriv ON in DuraSpeed?",
+                    text = stringResource(R.string.ui_durespeed_switched_on),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             } else if (allowed) {
                 TextMMD(
-                    text = "Skriv is marked as allowed in DuraSpeed.",
+                    text = stringResource(R.string.ui_durespeed_allowed),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
                 )
             }
 
             TextMMD(
-                text = "DuraSpeed can stop background apps a few minutes after the screen turns off, which can cause incoming texts to be missed unless Skriv is switched ON in DuraSpeed.",
+                text = stringResource(R.string.ui_durespeed_explanation),
                 style = MaterialTheme.typography.bodyMedium,
             )
 
             TextMMD(
-                text = "1. Tap Open DuraSpeed below\n2. Tap Open on the App info screen\n3. Switch Skriv ON",
+                text = stringResource(R.string.ui_durespeed_steps),
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
             )
 
             PrimaryButton(
-                text = "Open DuraSpeed",
+                text = stringResource(R.string.ui_open_durespeed),
                 modifier = Modifier.fillMaxWidth(),
                 onClick = onOpenDuraSpeed,
             )
 
             if (!allowed) {
                 SecondaryButton(
-                    text = "I've allowed Skriv",
+                    text = stringResource(R.string.ui_ive_allowed),
                     modifier = Modifier.fillMaxWidth(),
                     onClick = onMarkAllowed,
                 )
@@ -1195,12 +1197,12 @@ fun DesktopSyncScreen(
     onCopyTicket: (String) -> Unit = {},
     onRevokePeer: (String) -> Unit,
 ) {
-    SkrivScreen(title = "Desktop Sync", onBack = onBack) {
+    SkrivScreen(title = stringResource(R.string.ui_desktop_sync), onBack = onBack) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
-            SwitchRow("Desktop sync", state.enabled, onToggleSync)
+            SwitchRow(stringResource(R.string.ui_desktop_sync), state.enabled, onToggleSync)
 
             if (state.enabled) {
-                SwitchRow("Local / direct only", state.directOnly, onToggleDirectOnly)
+                SwitchRow(stringResource(R.string.ui_local_direct_only), state.directOnly, onToggleDirectOnly)
                 Column(
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -1208,15 +1210,15 @@ fun DesktopSyncScreen(
                     TextMMD(
                         text = if (state.running) {
                             if (state.connectedCount > 0) {
-                                val path = if (state.directPeers > 0) "Direct P2P" else "Relayed"
-                                "Connected · $path"
+                                val path = if (state.directPeers > 0) stringResource(R.string.ui_direct_p2p) else stringResource(R.string.ui_relayed)
+                                stringResource(R.string.ui_connected_path, path)
                             } else if (state.directOnly) {
-                                "Listening · Local only"
+                                stringResource(R.string.ui_listening_local_only)
                             } else {
-                                "Listening"
+                                stringResource(R.string.ui_listening)
                             }
                         } else {
-                            "Starting…"
+                            stringResource(R.string.ui_starting)
                         },
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
@@ -1234,7 +1236,7 @@ fun DesktopSyncScreen(
                             QrCodeView(state.pairingTicket, size = 210.dp)
                         }
                         TextMMD(
-                            text = "Expires in ${state.pairingSecondsLeft}s",
+                            text = stringResource(R.string.ui_expires_in, state.pairingSecondsLeft),
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Bold,
                         )
@@ -1255,27 +1257,27 @@ fun DesktopSyncScreen(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            PrimaryButton("Copy ticket", Modifier.weight(1f)) {
+                            PrimaryButton(stringResource(R.string.ui_copy_ticket), Modifier.weight(1f)) {
                                 onCopyTicket(state.pairingTicket)
                             }
-                            SecondaryButton("Cancel", Modifier.weight(1f), onClick = onCancelPairing)
+                            SecondaryButton(stringResource(R.string.ui_cancel), Modifier.weight(1f), onClick = onCancelPairing)
                         }
                     } else {
-                        PrimaryButton("Scan desktop QR", Modifier.fillMaxWidth(), onClick = onScanDesktopQr)
-                        SecondaryButton("Show phone ticket", Modifier.fillMaxWidth(), onClick = onBeginPairing)
+                        PrimaryButton(stringResource(R.string.ui_scan_desktop_qr), Modifier.fillMaxWidth(), onClick = onScanDesktopQr)
+                        SecondaryButton(stringResource(R.string.ui_show_phone_ticket), Modifier.fillMaxWidth(), onClick = onBeginPairing)
                     }
                 }
 
                 HorizontalDividerMMD()
                 if (state.peers.isEmpty()) {
-                    ListRow("Paired desktops", "None", bold = false)
+                    ListRow(stringResource(R.string.ui_paired_desktops), stringResource(R.string.ui_none), bold = false)
                 } else {
                     for (peer in state.peers) {
                         ListRow(
                             title = peer.name,
-                            detail = "${peer.endpointId.take(12)}… · ${peer.lastSeenLabel}",
+                            detail = stringResource(R.string.ui_peer_detail, peer.endpointId.take(12), peer.lastSeenLabel),
                         ) {
-                            SecondaryButton("Revoke") { onRevokePeer(peer.endpointId) }
+                            SecondaryButton(stringResource(R.string.ui_revoke)) { onRevokePeer(peer.endpointId) }
                         }
                     }
                 }
@@ -1290,19 +1292,19 @@ fun ScanDesktopQrScreen(
     onScanned: (String) -> Unit,
     onUnavailable: () -> Unit,
 ) {
-    SkrivScreen(title = "Scan desktop QR", onBack = onBack) {
+    SkrivScreen(title = stringResource(R.string.ui_scan_desktop_qr), onBack = onBack) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
             TextMMD(
-                text = "Point at the QR code in Skriv on your computer",
+                text = stringResource(R.string.ui_scan_desktop_qr_instructions),
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(bottom = 8.dp),
             )
             QrScanner(
-                starting = "Starting camera…",
+                starting = stringResource(R.string.ui_starting_camera),
                 onRead = { text ->
                     if (text.trim().startsWith("skriv-pair:")) {
                         onScanned(text.trim())
@@ -1334,22 +1336,22 @@ fun PhotoPickerScreen(
     var selected by remember { mutableStateOf<List<Long>>(emptyList()) }
 
     SkrivScreen(
-        title = "Photos",
+        title = stringResource(R.string.ui_photos),
         onBack = onBack,
         actions = {
-            BarAction(SkrivIcons.File, "Browse files", onOpenSystemFiles)
+            BarAction(SkrivIcons.File, stringResource(R.string.ui_browse_files), onOpenSystemFiles)
         },
     ) {
         if (loading) {
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextMMD("Loading photos…", style = MaterialTheme.typography.bodyLarge)
+                TextMMD(stringResource(R.string.ui_loading_photos), style = MaterialTheme.typography.bodyLarge)
             }
         } else if (photos.isEmpty()) {
             Box(
                 Modifier.weight(1f).fillMaxWidth().padding(24.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                TextMMD("No photos found", style = MaterialTheme.typography.bodyLarge)
+                TextMMD(stringResource(R.string.ui_no_photos), style = MaterialTheme.typography.bodyLarge)
             }
         } else {
             LazyVerticalGrid(
@@ -1419,7 +1421,7 @@ fun PhotoPickerScreen(
                     .padding(12.dp),
             ) {
                 PrimaryButton(
-                    text = if (selected.size == 1) "Attach photo" else "Attach ${selected.size} photos",
+                    text = if (selected.size == 1) stringResource(R.string.ui_attach_photo) else stringResource(R.string.ui_attach_photos_count, selected.size),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     val byId = photos.associateBy { it.id }
@@ -1445,13 +1447,13 @@ fun PhotoViewerScreen(
         }
     }
     SkrivScreen(
-        title = attachment.filename ?: "Photo",
+        title = attachment.filename ?: stringResource(R.string.ui_photo),
         onBack = onBack,
         actions = {
             if (onSave != null) {
                 BarAction(
                     icon = if (saved) SkrivIcons.Check else SkrivIcons.Download,
-                    label = "Save photo",
+                    label = stringResource(R.string.ui_save_photo),
                     onClick = onSave,
                 )
             }
@@ -1466,12 +1468,12 @@ fun PhotoViewerScreen(
             if (bmp != null) {
                 Image(
                     bitmap = bmp!!,
-                    contentDescription = attachment.filename ?: "Photo",
+                    contentDescription = attachment.filename ?: stringResource(R.string.ui_photo),
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Fit,
                 )
             } else {
-                TextMMD("Loading photo…", style = MaterialTheme.typography.bodyLarge)
+                TextMMD(stringResource(R.string.ui_loading_photo), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
@@ -1495,10 +1497,10 @@ fun MessageActionsScreen(
     var confirmingDelete by remember { mutableStateOf(false) }
     val statusText = when {
         message.incoming -> null
-        message.status == UiMessageStatus.Delivered -> "Delivered"
-        message.status == UiMessageStatus.Sent -> "Sent"
-        message.status == UiMessageStatus.Sending -> "Sending"
-        message.status == UiMessageStatus.Failed -> "Not sent"
+        message.status == UiMessageStatus.Delivered -> stringResource(R.string.ui_delivered)
+        message.status == UiMessageStatus.Sent -> stringResource(R.string.ui_sent)
+        message.status == UiMessageStatus.Sending -> stringResource(R.string.ui_sending)
+        message.status == UiMessageStatus.Failed -> stringResource(R.string.ui_not_sent)
         else -> null
     }
     val label = listOfNotNull(
@@ -1508,12 +1510,12 @@ fun MessageActionsScreen(
     val firstPhoto = message.attachments.firstOrNull { it.mimeType.startsWith("image/") }
     val preview = when {
         message.body.isNotBlank() -> message.body
-        firstPhoto != null -> firstPhoto.filename ?: "Photo"
-        message.attachments.isNotEmpty() -> message.attachments.first().filename ?: "Attachment"
+        firstPhoto != null -> firstPhoto.filename ?: stringResource(R.string.ui_photo)
+        message.attachments.isNotEmpty() -> message.attachments.first().filename ?: stringResource(R.string.ui_attachment)
         else -> ""
     }
 
-    SkrivScreen(title = "Message", onBack = onBack, label = label.takeIf { it.isNotEmpty() }) {
+    SkrivScreen(title = stringResource(R.string.ui_message), onBack = onBack, label = label.takeIf { it.isNotEmpty() }) {
         if (preview.isNotEmpty()) {
             TextMMD(
                 preview,
@@ -1557,7 +1559,7 @@ fun MessageActionsScreen(
             if (message.reactions.isNotEmpty()) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp)) {
                     TextMMD(
-                        "REACTIONS",
+                        stringResource(R.string.ui_reactions),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                     )
@@ -1566,7 +1568,7 @@ fun MessageActionsScreen(
                         val who = if (r.senders.isNotEmpty()) {
                             r.senders.joinToString(", ")
                         } else if (r.byMe) {
-                            "You"
+                            stringResource(R.string.ui_you)
                         } else {
                             "${r.count}"
                         }
@@ -1589,7 +1591,7 @@ fun MessageActionsScreen(
             }
             if (firstPhoto != null && onSavePhoto != null) {
                 ListRow(
-                    title = if (photoSaved) "Saved to Pictures" else "Save photo",
+                    title = if (photoSaved) stringResource(R.string.ui_saved_to_pictures) else stringResource(R.string.ui_save_photo),
                     onClick = { onSavePhoto(firstPhoto) },
                 ) {
                     Icon(
@@ -1601,13 +1603,13 @@ fun MessageActionsScreen(
                 }
             }
             if (message.body.isNotBlank()) {
-                ListRow("Copy", onClick = onCopy)
+                ListRow(stringResource(R.string.ui_copy), onClick = onCopy)
             }
             if (onRetry != null && !message.incoming && message.status == UiMessageStatus.Failed) {
-                ListRow("Retry", onClick = onRetry)
+                ListRow(stringResource(R.string.ui_retry), onClick = onRetry)
             }
             ListRow(
-                title = if (confirmingDelete) "Tap again to delete" else "Delete",
+                title = if (confirmingDelete) stringResource(R.string.ui_tap_again_delete) else stringResource(R.string.ui_delete),
                 onClick = {
                     if (confirmingDelete) onDelete() else confirmingDelete = true
                 },
@@ -1634,28 +1636,28 @@ fun ChatActionsScreen(
     SkrivScreen(title = thread.title, onBack = onBack) {
         if (!thread.archived) {
             ListRow(
-                title = if (unread) "Mark read" else "Mark unread",
+                title = if (unread) stringResource(R.string.ui_mark_read) else stringResource(R.string.ui_mark_unread),
                 icon = if (unread) SkrivIcons.Check else SkrivIcons.Mail,
                 onClick = onToggleRead,
             )
             ListRow(
-                title = if (thread.pinned) "Unpin chat" else "Pin chat",
+                title = if (thread.pinned) stringResource(R.string.ui_unpin_chat) else stringResource(R.string.ui_pin_chat),
                 icon = SkrivIcons.Pin,
                 onClick = onTogglePin,
             )
             ListRow(
-                title = if (thread.muted) "Unmute" else "Mute",
+                title = if (thread.muted) stringResource(R.string.ui_unmute) else stringResource(R.string.ui_mute),
                 icon = if (thread.muted) SkrivIcons.Bell else SkrivIcons.Mute,
                 onClick = onToggleMute,
             )
         }
         ListRow(
-            title = if (thread.archived) "Unarchive" else "Archive",
+            title = if (thread.archived) stringResource(R.string.ui_unarchive) else stringResource(R.string.ui_archive),
             icon = SkrivIcons.Archive,
             onClick = onToggleArchive,
         )
         ListRow(
-            title = if (deleting) "Tap again to delete" else "Delete",
+            title = if (deleting) stringResource(R.string.ui_tap_again_delete) else stringResource(R.string.ui_delete),
             icon = SkrivIcons.Trash,
             onClick = { if (deleting) onDelete() else deleting = true },
         )

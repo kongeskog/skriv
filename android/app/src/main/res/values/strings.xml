@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_camera_permission_required">Camera permission required to scan desktop QR</string>
+    <string name="app_conversation">Conversation</string>
+    <string name="app_clip_message">Message</string>
+    <string name="app_copied">Copied</string>
+    <string name="app_saved_to_pictures">Saved to Pictures/Skriv</string>
+    <string name="app_photo">Photo</string>
+    <string name="app_attachment">Attachment</string>
+    <string name="app_ticket_copied">Ticket copied</string>
+    <string name="app_clip_pairing_ticket">Skriv pairing ticket</string>
+    <string name="app_camera_unavailable">Camera unavailable</string>
+    <string name="app_dialer_unavailable">Could not open phone dialer</string>
+    <string name="app_attachment_read_failed">Could not read attachment</string>
+    <string name="app_attachment_prepare_failed">Could not prepare attachment</string>
+    <string name="app_no_app_to_open">No app installed to open %1$s</string>
+    <string name="app_connecting_to_desktop">Connecting to desktop…</string>
+    <string name="app_paired_with_desktop">Paired with %1$s</string>
+    <string name="app_pairing_failed">Pairing failed: %1$s</string>
+    <string name="app_unknown_error">unknown error</string>
+    <string name="app_notif_sync_title">Skriv Desktop Sync</string>
+    <string name="app_notif_sync_connected">Iroh connected (%1$d desktop)</string>
+    <string name="app_notif_sync_listening">Iroh listening for paired desktop</string>
+    <string name="app_channel_sync_name">Desktop Sync</string>
+    <string name="app_channel_sync_desc">Keeps Iroh desktop sync listening in the background</string>
+    <string name="app_channel_messages_name">Messages</string>
+    <string name="app_channel_messages_desc">Incoming SMS and MMS messages</string>
+    <string name="app_unknown">Unknown</string>
+    <string name="app_sim_slot">SIM %1$d</string>
+    <string name="app_photo_message">Photo message</string>
+    <string name="app_new_message">New message</string>
+    <string name="app_you">You</string>
+</resources>
