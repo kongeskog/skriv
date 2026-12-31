@@ -30,13 +30,13 @@ class SkrivApp : Application() {
         val nm = getSystemService(NotificationManager::class.java) ?: return
         val syncChannel = NotificationChannel(
             CHANNEL_SYNC,
-            "Desktop Sync",
+            getString(R.string.app_channel_sync_name),
             NotificationManager.IMPORTANCE_LOW,
         ).apply {
             setShowBadge(false)
             enableLights(false)
             enableVibration(false)
-            description = "Keeps Iroh desktop sync listening in the background"
+            description = getString(R.string.app_channel_sync_desc)
         }
         nm.createNotificationChannel(syncChannel)
 
@@ -45,10 +45,10 @@ class SkrivApp : Application() {
         val legacyMsg = nm.getNotificationChannel(LEGACY_CHANNEL_MESSAGES)
         val msgChannel = NotificationChannel(
             CHANNEL_MESSAGES,
-            "Messages",
+            getString(R.string.app_channel_messages_name),
             NotificationManager.IMPORTANCE_HIGH,
         ).apply {
-            description = "Incoming SMS and MMS messages"
+            description = getString(R.string.app_channel_messages_desc)
             if (legacyMsg != null && nm.getNotificationChannel(CHANNEL_MESSAGES) == null) {
                 importance = legacyMsg.importance
                 setSound(legacyMsg.sound, legacyMsg.audioAttributes)

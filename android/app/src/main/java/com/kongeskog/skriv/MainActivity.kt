@@ -120,7 +120,7 @@ class MainActivity : ComponentActivity() {
         if (granted) {
             openScannerRequested = true
         } else {
-            Toast.makeText(this, "Camera permission required to scan desktop QR", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.app_camera_permission_required), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -567,8 +567,8 @@ class MainActivity : ComponentActivity() {
                                 },
                                 onCopy = {
                                     val cm = getSystemService(ClipboardManager::class.java)
-                                    cm?.setPrimaryClip(ClipData.newPlainText("Message", route.msg.body))
-                                    Toast.makeText(this, "Copied", Toast.LENGTH_SHORT).show()
+                                    cm?.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_clip_message), route.msg.body))
+                                    Toast.makeText(this, getString(R.string.app_copied), Toast.LENGTH_SHORT).show()
                                     pop()
                                 },
                                 onRetry = if (thread != null) {
@@ -585,7 +585,7 @@ class MainActivity : ComponentActivity() {
                                         runOnUiThread {
                                             if (ok) {
                                                 photoSaved = true
-                                                Toast.makeText(this, "Saved to Pictures/Skriv", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(this, getString(R.string.app_saved_to_pictures), Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     }.start()
@@ -606,7 +606,7 @@ class MainActivity : ComponentActivity() {
                                 ?: UiThread(
                                     id = route.threadId,
                                     recipients = emptyList(),
-                                    title = "Conversation",
+                                    title = getString(R.string.app_conversation),
                                     snippet = "",
                                     timeLabel = "",
                                     lastMsgMs = 0L,
@@ -678,8 +678,8 @@ class MainActivity : ComponentActivity() {
                                     threadMessageCache.put(thread.id, updatedList)
                                     val previewSnippet = when {
                                         text.isNotBlank() -> text
-                                        optimisticUiAtts.any { it.mimeType.startsWith("image/") } -> "Photo"
-                                        optimisticUiAtts.isNotEmpty() -> "Attachment"
+                                        optimisticUiAtts.any { it.mimeType.startsWith("image/") } -> getString(R.string.app_photo)
+                                        optimisticUiAtts.isNotEmpty() -> getString(R.string.app_attachment)
                                         else -> thread.snippet
                                     }
                                     threads = threads.map {
@@ -844,8 +844,8 @@ class MainActivity : ComponentActivity() {
                             onCancelPairing = { SkrivSyncService.activeService?.cancelPairing() },
                             onCopyTicket = { ticket ->
                                 val cm = getSystemService(ClipboardManager::class.java)
-                                cm?.setPrimaryClip(ClipData.newPlainText("Skriv pairing ticket", ticket))
-                                Toast.makeText(this, "Ticket copied", Toast.LENGTH_SHORT).show()
+                                cm?.setPrimaryClip(ClipData.newPlainText(getString(R.string.app_clip_pairing_ticket), ticket))
+                                Toast.makeText(this, getString(R.string.app_ticket_copied), Toast.LENGTH_SHORT).show()
                             },
                             onRevokePeer = { id -> SkrivSyncService.activeService?.revokePeer(id) },
                         )
@@ -856,7 +856,7 @@ class MainActivity : ComponentActivity() {
                                 SkrivSyncService.activeService?.pairWithDesktop(ticket)
                             },
                             onUnavailable = {
-                                Toast.makeText(this, "Camera unavailable", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(this, getString(R.string.app_camera_unavailable), Toast.LENGTH_SHORT).show()
                                 pop()
                             },
                         )
@@ -877,7 +877,7 @@ class MainActivity : ComponentActivity() {
                                         runOnUiThread {
                                             if (ok) {
                                                 saved = true
-                                                Toast.makeText(this, "Saved to Pictures/Skriv", Toast.LENGTH_SHORT).show()
+                                                Toast.makeText(this, getString(R.string.app_saved_to_pictures), Toast.LENGTH_SHORT).show()
                                             }
                                         }
                                     }.start()
@@ -1014,7 +1014,7 @@ class MainActivity : ComponentActivity() {
         if (cleaned.isEmpty()) return
         val intent = Intent(Intent.ACTION_DIAL, Uri.parse("tel:${Uri.encode(cleaned)}"))
         runCatching { startActivity(intent) }.onFailure {
-            Toast.makeText(this, "Could not open phone dialer", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.app_dialer_unavailable), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -1024,7 +1024,7 @@ class MainActivity : ComponentActivity() {
             val bytes = runCatching { repo.readMmsPartBytes(att.partId) }.getOrNull()
             if (bytes == null || bytes.isEmpty()) {
                 runOnUiThread {
-                    Toast.makeText(this, "Could not read attachment", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.app_attachment_read_failed), Toast.LENGTH_SHORT).show()
                 }
                 return@Thread
             }
@@ -1034,7 +1034,7 @@ class MainActivity : ComponentActivity() {
             val file = File(dir, safeName)
             runCatching { file.writeBytes(bytes) }.onFailure {
                 runOnUiThread {
-                    Toast.makeText(this, "Could not prepare attachment", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, getString(R.string.app_attachment_prepare_failed), Toast.LENGTH_SHORT).show()
                 }
                 return@Thread
             }
@@ -1057,7 +1057,7 @@ class MainActivity : ComponentActivity() {
                     }.onFailure {
                         Toast.makeText(
                             this,
-                            "No app installed to open $safeName",
+                            getString(R.string.app_no_app_to_open, safeName),
                             Toast.LENGTH_SHORT,
                         ).show()
                     }

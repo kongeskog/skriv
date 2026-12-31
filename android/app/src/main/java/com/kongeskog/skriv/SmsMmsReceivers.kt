@@ -32,7 +32,7 @@ class SmsDeliverReceiver : BroadcastReceiver() {
             var timestamp = System.currentTimeMillis()
             val subId = intent.getIntExtra("subscription", -1)
             for (m in messages) {
-                val addr = m.displayOriginatingAddress ?: m.originatingAddress ?: "Unknown"
+                val addr = m.displayOriginatingAddress ?: m.originatingAddress ?: context.getString(R.string.app_unknown)
                 timestamp = m.timestampMillis.takeIf { it > 0 } ?: timestamp
                 bySender.getOrPut(addr) { StringBuilder() }.append(m.messageBody.orEmpty())
             }

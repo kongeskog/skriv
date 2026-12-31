@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_camera_permission_required">Kameraberechtigung ist zum Scannen des Desktop-QR-Codes erforderlich</string>
+    <string name="app_conversation">Unterhaltung</string>
+    <string name="app_clip_message">Nachricht</string>
+    <string name="app_copied">Kopiert</string>
+    <string name="app_saved_to_pictures">Unter Pictures/Skriv gespeichert</string>
+    <string name="app_photo">Foto</string>
+    <string name="app_attachment">Anhang</string>
+    <string name="app_ticket_copied">Ticket kopiert</string>
+    <string name="app_clip_pairing_ticket">Skriv-Kopplungsticket</string>
+    <string name="app_camera_unavailable">Kamera nicht verfügbar</string>
+    <string name="app_dialer_unavailable">Telefon-App konnte nicht geöffnet werden</string>
+    <string name="app_attachment_read_failed">Anhang konnte nicht gelesen werden</string>
+    <string name="app_attachment_prepare_failed">Anhang konnte nicht vorbereitet werden</string>
+    <string name="app_no_app_to_open">Keine App zum Öffnen von %1$s installiert</string>
+    <string name="app_connecting_to_desktop">Verbindung zum Desktop wird hergestellt…</string>
+    <string name="app_paired_with_desktop">Mit %1$s gekoppelt</string>
+    <string name="app_pairing_failed">Kopplung fehlgeschlagen: %1$s</string>
+    <string name="app_unknown_error">unbekannter Fehler</string>
+    <string name="app_notif_sync_title">Skriv Desktop-Synchronisierung</string>
+    <string name="app_notif_sync_connected">Iroh verbunden (%1$d Desktop)</string>
+    <string name="app_notif_sync_listening">Iroh wartet auf gekoppelten Desktop</string>
+    <string name="app_channel_sync_name">Desktop-Synchronisierung</string>
+    <string name="app_channel_sync_desc">Hält die Iroh-Desktop-Synchronisierung im Hintergrund aktiv</string>
+    <string name="app_channel_messages_name">Messages</string>
+    <string name="app_channel_messages_desc">Eingehende SMS- und MMS-Nachrichten</string>
+    <string name="app_unknown">Unbekannt</string>
+    <string name="app_sim_slot">SIM %1$d</string>
+    <string name="app_photo_message">Foto-Nachricht</string>
+    <string name="app_new_message">Neue Nachricht</string>
+    <string name="app_you">Du</string>
+</resources>

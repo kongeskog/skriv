@@ -383,20 +383,20 @@ class SkrivSyncService : Service() {
     fun pairWithDesktop(ticket: String) {
         scope.launch {
             val n = node ?: return@launch
-            syncStateFlow.value = syncStateFlow.value.copy(statusNotice = "Connecting to desktop…")
+            syncStateFlow.value = syncStateFlow.value.copy(statusNotice = getString(R.string.app_connecting_to_desktop))
             runCatching { n.pairWithDesktop(ticket) }
                 .onSuccess { desktopName ->
                     refreshUiSyncState(
                         running = true,
                         clearPairing = true,
-                        notice = "Paired with $desktopName",
+                        notice = getString(R.string.app_paired_with_desktop, desktopName),
                     )
                     pushSnapshotNow()
                 }
                 .onFailure { e ->
                     refreshUiSyncState(
                         running = true,
-                        notice = "Pairing failed: ${e.message ?: "unknown error"}",
+                        notice = getString(R.string.app_pairing_failed, e.message ?: getString(R.string.app_unknown_error)),
                     )
                 }
         }
@@ -461,13 +461,13 @@ class SkrivSyncService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val text = if (connectedCount > 0) {
-            "Iroh connected ($connectedCount desktop)"
+            getString(R.string.app_notif_sync_connected, connectedCount)
         } else {
-            "Iroh listening for paired desktop"
+            getString(R.string.app_notif_sync_listening)
         }
         return NotificationCompat.Builder(this, SkrivApp.CHANNEL_SYNC)
             .setSmallIcon(R.drawable.ic_notif_skriv)
-            .setContentTitle("Skriv Desktop Sync")
+            .setContentTitle(getString(R.string.app_notif_sync_title))
             .setContentText(text)
             .setOngoing(true)
             .setSilent(true)
