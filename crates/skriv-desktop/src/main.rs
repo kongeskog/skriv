@@ -4,6 +4,7 @@
 )]
 
 mod app;
+mod i18n;
 mod icons;
 mod notifications;
 mod theme;
@@ -38,6 +39,8 @@ fn main() {
             .build()
             .expect("tokio runtime"),
     );
+
+    i18n::init();
 
     let data = data_dir();
     notifications::init(&data);
