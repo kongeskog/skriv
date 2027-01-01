@@ -11,6 +11,8 @@ use gpui_updater::{
     VersionBinding,
 };
 
+use crate::i18n::{tr_fmt, tr_text};
+
 /// Signed release manifest URL served directly from GitHub Releases (no REST API quota).
 pub const MANIFEST_URL: &str =
     "https://github.com/kongeskog/skriv/releases/latest/download/latest.json";
@@ -117,35 +119,38 @@ pub fn progress_percent(downloaded: u64, total: Option<u64>) -> Option<u64> {
 pub fn status_summary(status: &UpdateStatus, current_ver: &str) -> String {
     match status {
         UpdateStatus::Idle | UpdateStatus::Checking => format!("v{current_ver}"),
-        UpdateStatus::UpToDate => format!("v{current_ver} · Up to date"),
-        UpdateStatus::Available(v) => format!("v{v} available"),
+        UpdateStatus::UpToDate => tr_fmt("v{} · Up to date", &[&current_ver]),
+        UpdateStatus::Available(v) => tr_fmt("v{} available", &[&v]),
         UpdateStatus::Downloading { downloaded, total } => match total {
             Some(tot) if *tot > 0 => {
                 let pct = ((*downloaded).saturating_mul(100) / *tot).min(100);
-                let dl_mb = *downloaded as f64 / (1024.0 * 1024.0);
-                let tot_mb = *tot as f64 / (1024.0 * 1024.0);
-                format!("Downloading… {pct}% ({dl_mb:.1} / {tot_mb:.1} MB)")
+                let dl_mb = format!("{:.1}", *downloaded as f64 / (1024.0 * 1024.0));
+                let tot_mb = format!("{:.1}", *tot as f64 / (1024.0 * 1024.0));
+                tr_fmt(
+                    "Downloading… {}% ({} / {} MB)",
+                    &[&pct, &dl_mb, &tot_mb],
+                )
             }
             _ => {
-                let dl_mb = *downloaded as f64 / (1024.0 * 1024.0);
-                format!("Downloading… {dl_mb:.1} MB")
+                let dl_mb = format!("{:.1}", *downloaded as f64 / (1024.0 * 1024.0));
+                tr_fmt("Downloading… {} MB", &[&dl_mb])
             }
         },
-        UpdateStatus::Installing => "Verifying signature & installing…".to_string(),
-        UpdateStatus::Staged(v) => format!("v{v} ready — restart to finish"),
+        UpdateStatus::Installing => tr_text("Verifying signature & installing…").to_string(),
+        UpdateStatus::Staged(v) => tr_fmt("v{} ready — restart to finish", &[&v]),
         UpdateStatus::Errored(err) => match err.kind() {
             ErrorKind::Location | ErrorKind::Permission | ErrorKind::Unsupported => {
-                "Install manually from GitHub".to_string()
+                tr_text("Install manually from GitHub").to_string()
             }
-            ErrorKind::Verification => "Signature verification failed".to_string(),
+            ErrorKind::Verification => tr_text("Signature verification failed").to_string(),
             ErrorKind::Network => {
                 if err.message().contains("404") {
-                    "No update manifest published yet".to_string()
+                    tr_text("No update manifest published yet").to_string()
                 } else {
-                    "Could not reach GitHub".to_string()
+                    tr_text("Could not reach GitHub").to_string()
                 }
             }
-            ErrorKind::Metadata => "No update manifest published yet".to_string(),
+            ErrorKind::Metadata => tr_text("No update manifest published yet").to_string(),
             _ => err.message().to_string(),
         },
         _ => format!("v{current_ver}"),

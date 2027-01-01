@@ -27,6 +27,7 @@ use skriv_proto::{
 use skriv_store::{OutboxEntry, SearchHit};
 use skriv_sync::{ConnectionState, DesktopEvent, SkrivDesktopEngine};
 
+use crate::i18n::{Lang, tr_fmt, tr_text};
 use crate::icons;
 use crate::notifications;
 use crate::theme::{self, MONO_FONT_FAMILY, PostPalette, ThemePreference};
@@ -263,28 +264,28 @@ impl SkrivDesktopApp {
         let initial_dark = initial_pref.resolve_dark(window.appearance());
         let initial_scale = theme::clamp_scale(initial_scale);
         let thread_find_input =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Find in conversation…"));
+            cx.new(|cx| InputState::new(window, cx).placeholder(tr_text("Find in conversation…")));
         let quick_jump_input = cx.new(|cx| {
-            InputState::new(window, cx).placeholder("Search conversations, messages, or commands…")
+            InputState::new(window, cx).placeholder(tr_text("Search conversations, messages, or commands…"))
         });
         let composer_input = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .placeholder("Message…")
+                .placeholder(tr_text("Message…"))
                 .auto_grow(1, 6)
         });
         let new_msg_input = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .placeholder("Write your message…")
+                .placeholder(tr_text("Write your message…"))
                 .auto_grow(1, 6)
         });
         let ticket_input = cx.new(|cx| InputState::new(window, cx).placeholder("skriv-pair:…"));
         let device_name_input = cx.new(|cx| {
-            let mut st = InputState::new(window, cx).placeholder("Device name");
+            let mut st = InputState::new(window, cx).placeholder(tr_text("Device name"));
             st.set_value(default_device_name(), window, cx);
             st
         });
         let new_recipient_input =
-            cx.new(|cx| InputState::new(window, cx).placeholder("Type a name or phone number…"));
+            cx.new(|cx| InputState::new(window, cx).placeholder(tr_text("Type a name or phone number…")));
 
         let mut subs = Vec::new();
         subs.push(cx.subscribe_in(
@@ -1146,7 +1147,7 @@ impl SkrivDesktopApp {
         if (clamped - self.ui_scale).abs() < 0.001 {
             if show_toast {
                 self.set_notice_for(
-                    format!("Zoom · {pct}%"),
+                    tr_fmt("Zoom · {}%", &[&pct]),
                     std::time::Duration::from_millis(1200),
                     cx,
                 );
@@ -1162,7 +1163,7 @@ impl SkrivDesktopApp {
         self.check_timeline_resize = true;
         if show_toast {
             self.set_notice_for(
-                format!("Zoom · {pct}%"),
+                tr_fmt("Zoom · {}%", &[&pct]),
                 std::time::Duration::from_millis(1200),
                 cx,
             );
@@ -1417,56 +1418,56 @@ impl SkrivDesktopApp {
         // Built-in commands (title matches take top priority when searching!)
         let cmds: [(&str, &str, &str, QuickJumpAction); 7] = [
             (
-                "New message",
-                "Compose a 1:1 SMS or Group MMS",
+                tr_text("New message"),
+                tr_text("Compose a 1:1 SMS or Group MMS"),
                 K_NEW_MSG,
                 QuickJumpAction::NewMessage,
             ),
             (
-                "Settings",
-                "Phone sync, Local / Direct mode, appearance & text size",
-                "Settings",
+                tr_text("Settings"),
+                tr_text("Phone sync, Local / Direct mode, appearance & text size"),
+                tr_text("Settings"),
                 QuickJumpAction::OpenSync,
             ),
             (
-                "Resync messages",
-                "Refresh conversations & messages from phone",
+                tr_text("Resync messages"),
+                tr_text("Refresh conversations & messages from phone"),
                 K_RESYNC,
                 QuickJumpAction::Resync,
             ),
             (
-                "Dark theme",
-                "Appearance · Switch to Dark mode",
+                tr_text("Dark theme"),
+                tr_text("Appearance · Switch to Dark mode"),
                 if self.theme_pref == ThemePreference::Dark {
-                    "Active"
+                    tr_text("Active")
                 } else {
-                    "Theme"
+                    tr_text("Theme")
                 },
                 QuickJumpAction::SetTheme(ThemePreference::Dark),
             ),
             (
-                "Light theme",
-                "Appearance · Switch to Light mode",
+                tr_text("Light theme"),
+                tr_text("Appearance · Switch to Light mode"),
                 if self.theme_pref == ThemePreference::Light {
-                    "Active"
+                    tr_text("Active")
                 } else {
-                    "Theme"
+                    tr_text("Theme")
                 },
                 QuickJumpAction::SetTheme(ThemePreference::Light),
             ),
             (
-                "System theme",
-                "Appearance · Follow OS dark/light mode",
+                tr_text("System theme"),
+                tr_text("Appearance · Follow OS dark/light mode"),
                 if self.theme_pref == ThemePreference::System {
-                    "Active"
+                    tr_text("Active")
                 } else {
-                    "Theme"
+                    tr_text("Theme")
                 },
                 QuickJumpAction::SetTheme(ThemePreference::System),
             ),
             (
-                "Keyboard shortcuts",
-                "View all keyboard shortcuts",
+                tr_text("Keyboard shortcuts"),
+                tr_text("View all keyboard shortcuts"),
                 K_SHORTCUTS,
                 QuickJumpAction::OpenShortcuts,
             ),
@@ -1476,7 +1477,7 @@ impl SkrivDesktopApp {
             let title_lower = title.to_lowercase();
             let sub_lower = sub.to_lowercase();
             let item = QuickJumpItem {
-                category: "Commands",
+                category: tr_text("Commands"),
                 title: title.to_string(),
                 subtitle: sub.to_string(),
                 meta: Some(hint.to_string()),
@@ -1517,7 +1518,7 @@ impl SkrivDesktopApp {
             let hay_rcpts = t.recipients.join(" ").to_lowercase();
             if q.is_empty() || hay_title.contains(&q) || hay_rcpts.contains(&q) {
                 conv_hits.push(QuickJumpItem {
-                    category: "Conversations",
+                    category: tr_text("Conversations"),
                     title: t.display_name.clone(),
                     subtitle: if t.snippet.is_empty() {
                         t.recipients.join(", ")
@@ -1525,7 +1526,7 @@ impl SkrivDesktopApp {
                         t.snippet.clone()
                     },
                     meta: if t.archived {
-                        Some("Archived".into())
+                        Some(tr_text("Archived").into())
                     } else {
                         Some(format_short_time(t.last_msg_ms))
                     },
@@ -1542,7 +1543,7 @@ impl SkrivDesktopApp {
             if let Ok(hits) = self.engine.store().search_messages(&q, 60) {
                 for hit in hits {
                     msg_hits.push(QuickJumpItem {
-                        category: "Messages",
+                        category: tr_text("Messages"),
                         title: hit.thread_title,
                         subtitle: hit.body,
                         meta: Some(format_short_time(hit.timestamp_ms)),
@@ -2259,7 +2260,7 @@ impl SkrivDesktopApp {
         self.rt.spawn(async move {
             let _ = engine.request_full_resync().await;
         });
-        self.set_notice("Resyncing with phone…".into(), cx);
+        self.set_notice(tr_text("Resyncing with phone…").to_string(), cx);
     }
 
     fn handle_engine_event(&mut self, ev: DesktopEvent, cx: &mut Context<Self>) {
@@ -2309,7 +2310,7 @@ impl SkrivDesktopApp {
                         .unwrap_or_else(|| path.clone());
                     if let Err(err) = open_file_with_os(&resolved) {
                         self.banner_message =
-                            Some((format!("Could not open file: {err}"), true));
+                            Some((tr_fmt("Could not open file: {}", &[&err]), true));
                     }
                     resolved
                 } else {
@@ -2681,7 +2682,7 @@ impl SkrivDesktopApp {
             files: true,
             directories: false,
             multiple: true,
-            prompt: Some("Attach image or media for MMS".into()),
+            prompt: Some(tr_text("Attach image or media for MMS").to_string().into()),
         });
         let composer = self.composer_input.clone();
         cx.spawn_in(window, async move |weak, cx| {
@@ -2716,14 +2717,17 @@ impl SkrivDesktopApp {
                     .unwrap_or(cached);
                 self.cached_attachments.insert(part_id, path.clone());
                 if let Err(err) = open_file_with_os(&path) {
-                    self.banner_message = Some((format!("Could not open file: {err}"), true));
+                    self.banner_message = Some((tr_fmt("Could not open file: {}", &[&err]), true));
                     cx.notify();
                 }
             }
             return;
         }
         if !matches!(self.connection, ConnectionState::Connected { .. }) {
-            self.banner_message = Some(("Phone is offline — connect to download this file".into(), true));
+            self.banner_message = Some((
+                tr_text("Phone is offline — connect to download this file").to_string(),
+                true,
+            ));
             cx.notify();
             return;
         }
@@ -2745,7 +2749,10 @@ impl SkrivDesktopApp {
                     this.in_flight_attachments.remove(&pid_err);
                     this.pending_open_attachments.remove(&pid_err);
                     this.banner_message =
-                        Some((format!("Failed to download attachment: {err}"), true));
+                        Some((
+                            tr_fmt("Failed to download attachment: {}", &[&err]),
+                            true,
+                        ));
                     cx.notify();
                 });
             }
@@ -2795,7 +2802,7 @@ impl SkrivDesktopApp {
             }
             Err(err) => {
                 log::warn!("copy_image failed for {}: {err:#}", path.display());
-                self.banner_message = Some(("Could not copy image".into(), true));
+                self.banner_message = Some((tr_text("Could not copy image").to_string(), true));
                 cx.notify();
             }
         }
@@ -2911,7 +2918,7 @@ impl SkrivDesktopApp {
         let ticket = self.ticket_input.read(cx).value().trim().to_string();
         if ticket.is_empty() {
             self.banner_message = Some((
-                "Paste a skriv-pair:… ticket from your Kompakt first.".into(),
+                tr_text("Paste a skriv-pair:… ticket from your Kompakt first.").to_string(),
                 true,
             ));
             cx.notify();
@@ -2919,7 +2926,10 @@ impl SkrivDesktopApp {
         }
         let dev_name = self.device_name_input.read(cx).value().trim().to_string();
         self.pairing_busy = true;
-        self.banner_message = Some(("Connecting to Mudita Kompakt over Iroh…".into(), false));
+        self.banner_message = Some((
+            tr_text("Connecting to Mudita Kompakt over Iroh…").to_string(),
+            false,
+        ));
         self.ticket_input
             .update(cx, |st, cx| st.set_value("", window, cx));
 
@@ -2934,13 +2944,15 @@ impl SkrivDesktopApp {
                 match res {
                     Ok(Ok(phone_name)) => {
                         this.modal_stack.clear();
-                        this.set_notice(format!("Paired with {phone_name}"), cx);
+                        this.set_notice(tr_fmt("Paired with {}", &[&phone_name]), cx);
                     }
                     Ok(Err(e)) => {
-                        this.banner_message = Some((format!("Pairing failed: {e:#}"), true));
+                        this.banner_message =
+                            Some((tr_fmt("Pairing failed: {}", &[&format!("{e:#}")]), true));
                     }
                     Err(e) => {
-                        this.banner_message = Some((format!("Pairing task error: {e}"), true));
+                        this.banner_message =
+                            Some((tr_fmt("Pairing task error: {}", &[&e]), true));
                     }
                 }
                 cx.notify();
@@ -3071,7 +3083,7 @@ impl SkrivDesktopApp {
             }
         }
         if rcpts.is_empty() {
-            self.banner_message = Some(("Add at least one recipient first".into(), true));
+            self.banner_message = Some((tr_text("Add at least one recipient first").to_string(), true));
             self.new_recipient_input
                 .update(cx, |st, cx| st.focus(window, cx));
             cx.notify();
@@ -3330,21 +3342,21 @@ impl SkrivDesktopApp {
         let (dot_color, status_label, status_tip) = match &self.connection {
             ConnectionState::Unpaired => (
                 p.fg_muted,
-                "Unpaired".to_string(),
-                "Pair your Mudita Kompakt in Settings".to_string(),
+                tr_text("Unpaired").to_string(),
+                tr_text("Pair your Mudita Kompakt in Settings").to_string(),
             ),
             ConnectionState::Connecting => (
                 p.accent_amber,
                 if direct_only {
-                    "Connecting · Local…".to_string()
+                    tr_text("Connecting · Local…").to_string()
                 } else {
-                    "Connecting…".to_string()
+                    tr_text("Connecting…").to_string()
                 },
                 if direct_only {
-                    "Connecting over direct local P2P (relays disabled) · Click for sync settings"
+                    tr_text("Connecting over direct local P2P (relays disabled) · Click for sync settings")
                         .to_string()
                 } else {
-                    "Connecting to phone · Click for sync settings".to_string()
+                    tr_text("Connecting to phone · Click for sync settings").to_string()
                 },
             ),
             ConnectionState::Connected {
@@ -3362,13 +3374,21 @@ impl SkrivDesktopApp {
                     .map(|ms| format!(" · {ms} ms"))
                     .unwrap_or_default();
                 if *direct {
-                    let badge = if direct_only { "Local" } else { "Direct" };
+                    let badge = if direct_only {
+                        tr_text("Local")
+                    } else {
+                        tr_text("Direct")
+                    };
                     let tip_msg = if direct_only {
-                        format!(
-                            "Local / Direct P2P only{rtt_str} · Relays disabled · Click for sync settings"
+                        tr_fmt(
+                            "Local / Direct P2P only{} · Relays disabled · Click for sync settings",
+                            &[&rtt_str],
                         )
                     } else {
-                        format!("Direct peer-to-peer{rtt_str} · Click for sync settings")
+                        tr_fmt(
+                            "Direct peer-to-peer{} · Click for sync settings",
+                            &[&rtt_str],
+                        )
                     };
                     (
                         p.accent_green,
@@ -3378,9 +3398,10 @@ impl SkrivDesktopApp {
                 } else {
                     (
                         p.accent_amber,
-                        format!("{phone_name} · Relayed{batt}"),
-                        format!(
-                            "End-to-end encrypted via Iroh relay{rtt_str} · Click for sync settings"
+                        tr_fmt("{} · Relayed{}", &[&phone_name, &batt]),
+                        tr_fmt(
+                            "End-to-end encrypted via Iroh relay{} · Click for sync settings",
+                            &[&rtt_str],
                         ),
                     )
                 }
@@ -3388,15 +3409,19 @@ impl SkrivDesktopApp {
             ConnectionState::Offline { phone_name, reason } => {
                 let q = self.outbox.len();
                 let q_suffix = if q > 0 {
-                    format!(" · {q} queued")
+                    tr_fmt(" · {} queued", &[&q])
                 } else {
                     String::new()
                 };
-                let mode_suffix = if direct_only { " · Local only" } else { "" };
+                let mode_suffix = if direct_only {
+                    tr_text(" · Local only")
+                } else {
+                    ""
+                };
                 (
                     p.accent_red,
                     format!("{phone_name} · Offline{mode_suffix}{q_suffix}"),
-                    format!("Offline ({reason}) · Click for sync settings"),
+                    tr_fmt("Offline ({}) · Click for sync settings", &[&reason]),
                 )
             }
         };
@@ -3417,31 +3442,35 @@ impl SkrivDesktopApp {
         let nav_update_info: Option<(String, String, String)> =
             match self.effective_update_status(cx) {
                 UpdateStatus::Available(v) => Some((
-                    "Update available".to_string(),
-                    "Update".to_string(),
-                    format!("Skriv v{v} available — click to update"),
+                    tr_text("Update available").to_string(),
+                    tr_text("Update").to_string(),
+                    tr_fmt("Skriv v{} available — click to update", &[&v]),
                 )),
                 UpdateStatus::Downloading { downloaded, total } => {
                     let pct = updater::progress_percent(downloaded, total);
                     let full = match pct {
-                        Some(n) => format!("Downloading {n}%…"),
-                        None => "Downloading…".to_string(),
+                        Some(n) => tr_fmt("Downloading {}%…", &[&n]),
+                        None => tr_text("Downloading…").to_string(),
                     };
                     let compact = match pct {
                         Some(n) => format!("{n}%…"),
-                        None => "Updating…".to_string(),
+                        None => tr_text("Updating…").to_string(),
                     };
-                    Some((full, compact, "Downloading Skriv update…".to_string()))
+                    Some((
+                        full,
+                        compact,
+                        tr_text("Downloading Skriv update…").to_string(),
+                    ))
                 }
                 UpdateStatus::Installing => Some((
-                    "Installing…".to_string(),
-                    "Installing".to_string(),
-                    "Verifying and installing Skriv update…".to_string(),
+                    tr_text("Installing…").to_string(),
+                    tr_text("Installing").to_string(),
+                    tr_text("Verifying and installing Skriv update…").to_string(),
                 )),
                 UpdateStatus::Staged(v) => Some((
-                    "Restart to update".to_string(),
-                    "Restart".to_string(),
-                    format!("Skriv v{v} ready — click to restart"),
+                    tr_text("Restart to update").to_string(),
+                    tr_text("Restart").to_string(),
+                    tr_fmt("Skriv v{} ready — click to restart", &[&v]),
                 )),
                 _ => None,
             };
@@ -3450,8 +3479,8 @@ impl SkrivDesktopApp {
         let use_full_update_label = update_pill_avail_w >= 136.0 * self.ui_scale;
         let show_settings_update_dot = nav_update_info.is_some() && !show_nav_update_pill;
         let settings_tip = match (&nav_update_info, show_settings_update_dot) {
-            (Some((_, _, tip_msg)), true) => format!("Settings · {tip_msg}"),
-            _ => "Settings".to_string(),
+            (Some((_, _, tip_msg)), true) => tr_fmt("Settings · {}", &[tip_msg]),
+            _ => tr_text("Settings").to_string(),
         };
 
         TitleBar::new().h(self.sp(38.)).child(
@@ -3543,8 +3572,9 @@ impl SkrivDesktopApp {
                         .border_color(p.border_hairline)
                         .hover(move |s| s.bg(p.bg_surface_hover).border_color(p.border_strong))
                         .focus_visible(focus_ring(p))
-                        .tooltip(tip_string(format!(
-                            "Search conversations, messages & commands ({K_SEARCH})"
+                        .tooltip(tip_string(tr_fmt(
+                            "Search conversations, messages & commands ({})",
+                            &[&K_SEARCH],
                         )))
                         .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
                         .on_click(cx.listener(|this, _, window, cx| {
@@ -3573,7 +3603,7 @@ impl SkrivDesktopApp {
                                         .line_height(rems(14. / 16.))
                                         .text_color(p.fg_muted)
                                         .truncate()
-                                        .child("Search conversations & messages…"),
+                                        .child(tr_text("Search conversations & messages…")),
                                 ),
                         )
                         .child(
@@ -3781,22 +3811,22 @@ impl SkrivDesktopApp {
             };
 
         let unread_label = if unread_total > 0 {
-            format!("Unread ({unread_total})")
+            tr_fmt("Unread ({})", &[&unread_total])
         } else {
-            "Unread".to_string()
+            tr_text("Unread").to_string()
         };
 
         let mut list_items: Vec<AnyElement> = Vec::new();
         if self.composing_new {
             let rcpt_preview = if self.new_recipients.is_empty() {
-                "Choose recipients…".to_string()
+                tr_text("Choose recipients…").to_string()
             } else {
                 let names: Vec<String> = self
                     .new_recipients
                     .iter()
                     .map(|r| self.resolve_contact_name(r))
                     .collect();
-                format!("To: {}", names.join(", "))
+                tr_fmt("To: {}", &[&names.join(", ")])
             };
             list_items.push(
                 div()
@@ -3834,7 +3864,7 @@ impl SkrivDesktopApp {
                                     .text_sm()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(p.fg_primary)
-                                    .child("New message"),
+                                    .child(tr_text("New message")),
                             )
                             .child(
                                 div()
@@ -3854,7 +3884,7 @@ impl SkrivDesktopApp {
                             .items_center()
                             .justify_center()
                             .hover(move |s| s.bg(p.bg_surface_hover))
-                            .tooltip(tip("Discard (Esc)"))
+                            .tooltip(tip(tr_text("Discard (Esc)")))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.composing_new = false;
                                 cx.notify();
@@ -3872,7 +3902,7 @@ impl SkrivDesktopApp {
                     .text_center()
                     .text_xs()
                     .text_color(p.fg_muted)
-                    .child("No conversations")
+                    .child(tr_text("No conversations"))
                     .into_any_element(),
             );
         } else {
@@ -3914,7 +3944,7 @@ impl SkrivDesktopApp {
                             .flex()
                             .items_center()
                             .gap_1()
-                            .child(filter_btn("All".into(), "all", SidebarFilter::All, cx))
+                            .child(filter_btn(tr_text("All").into(), "all", SidebarFilter::All, cx))
                             .child(filter_btn(
                                 unread_label,
                                 "unread",
@@ -3922,7 +3952,7 @@ impl SkrivDesktopApp {
                                 cx,
                             ))
                             .child(filter_btn(
-                                "Archived".into(),
+                                tr_text("Archived").into(),
                                 "arch",
                                 SidebarFilter::Archived,
                                 cx,
@@ -3951,7 +3981,7 @@ impl SkrivDesktopApp {
                             })
                             .hover(move |s| s.bg(p.bg_surface_hover))
                             .focus_visible(focus_ring(p))
-                            .tooltip(tip_string(format!("New message ({K_NEW_MSG})")))
+                            .tooltip(tip_string(tr_fmt("New message ({})", &[&K_NEW_MSG])))
                             .on_click(cx.listener(|this, _, window, cx| {
                                 this.open_new_message_pane(window, cx);
                             }))
@@ -4010,9 +4040,9 @@ impl SkrivDesktopApp {
             .get(&tid)
             .is_some_and(|v| !v.is_empty());
         let snippet = if let Some(d) = active_draft {
-            format!("Draft: {}", d.trim())
+            tr_fmt("Draft: {}", &[&d.trim()])
         } else if has_draft_atts {
-            "Draft: Photo".to_string()
+            tr_text("Draft: Photo").to_string()
         } else {
             t.snippet.clone()
         };
@@ -4143,7 +4173,11 @@ impl SkrivDesktopApp {
                                         div()
                                             .text_xs()
                                             .text_color(p.fg_primary)
-                                            .child(if is_unread { "Mark read" } else { "Mark unread" }),
+                                            .child(if is_unread {
+                                                tr_text("Mark read")
+                                            } else {
+                                                tr_text("Mark unread")
+                                            }),
                                     ),
                             )
                             .child(
@@ -4172,7 +4206,11 @@ impl SkrivDesktopApp {
                                         div()
                                             .text_xs()
                                             .text_color(p.fg_primary)
-                                            .child(if is_pinned { "Unpin" } else { "Pin" }),
+                                            .child(if is_pinned {
+                                            tr_text("Unpin")
+                                        } else {
+                                            tr_text("Pin")
+                                        }),
                                     ),
                             )
                             .child(
@@ -4205,7 +4243,11 @@ impl SkrivDesktopApp {
                                         div()
                                             .text_xs()
                                             .text_color(p.fg_primary)
-                                            .child(if is_muted { "Unmute" } else { "Mute" }),
+                                            .child(if is_muted {
+                                            tr_text("Unmute")
+                                        } else {
+                                            tr_text("Mute")
+                                        }),
                                     ),
                             )
                             .child(
@@ -4232,9 +4274,9 @@ impl SkrivDesktopApp {
                                     .child(icons::archive(13., p.fg_secondary))
                                     .child(div().text_xs().text_color(p.fg_primary).child(
                                         if is_archived {
-                                            "Unarchive"
+                                            tr_text("Unarchive")
                                         } else {
-                                            "Archive"
+                                            tr_text("Archive")
                                         },
                                     )),
                             )
@@ -4278,9 +4320,9 @@ impl SkrivDesktopApp {
                                             })
                                             .text_color(p.accent_red)
                                             .child(if confirm_thr_del {
-                                                "Confirm delete"
+                                                tr_text("Confirm delete")
                                             } else {
-                                                "Delete"
+                                                tr_text("Delete")
                                             }),
                                     ),
                             ),
@@ -4452,13 +4494,15 @@ impl SkrivDesktopApp {
                                     .text_xl()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(p.fg_primary)
-                                    .child("Pair your Mudita Kompakt"),
+                                    .child(tr_text("Pair your Mudita Kompakt")),
                             )
                             .child(
                                 div()
                                     .text_sm()
                                     .text_color(p.fg_muted)
-                                    .child("Open Skriv → Settings → Desktop Sync → Scan desktop QR on your Kompakt."),
+                                    .child(tr_text(
+                                        "Open Skriv → Settings → Desktop Sync → Scan desktop QR on your Kompakt.",
+                                    )),
                             ),
                     )
                     .child(
@@ -4484,7 +4528,7 @@ impl SkrivDesktopApp {
                                         vec![div()
                                             .id("qr-onboard-zoom")
                                             .cursor_pointer()
-                                            .tooltip(tip("Click to enlarge QR"))
+                                            .tooltip(tip(tr_text("Click to enlarge QR")))
                                             .on_click(cx.listener(move |this, _, _, cx| {
                                                 this.lightbox_path = Some(qr_zoom.clone());
                                                 cx.notify();
@@ -4499,7 +4543,7 @@ impl SkrivDesktopApp {
                                         vec![div()
                                             .text_xs()
                                             .text_color(rgb(0x444444))
-                                            .child("Generating QR…")
+                                            .child(tr_text("Generating QR…"))
                                             .into_any_element()]
                                     }),
                             )
@@ -4507,7 +4551,7 @@ impl SkrivDesktopApp {
                                 Button::new("refresh-qr-onboard")
                                     .xsmall()
                                     .ghost()
-                                    .label("Refresh QR code")
+                                    .label(tr_text("Refresh QR code"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.refresh_desktop_qr(cx);
                                     })),
@@ -4521,7 +4565,7 @@ impl SkrivDesktopApp {
                             .flex()
                             .flex_col()
                             .gap_2()
-                            .child(field_label("OR PASTE PHONE TICKET"))
+                            .child(field_label(tr_text("OR PASTE PHONE TICKET")))
                             .child(
                                 div()
                                     .flex()
@@ -4539,9 +4583,9 @@ impl SkrivDesktopApp {
                                             .h(self.sp(32.))
                                             .disabled(self.pairing_busy)
                                             .label(if self.pairing_busy {
-                                                "Pairing…"
+                                                tr_text("Pairing…")
                                             } else {
-                                                "Pair"
+                                                tr_text("Pair")
                                             })
                                             .on_click(cx.listener(|this, _, window, cx| {
                                                 this.start_pairing(window, cx);
@@ -4565,7 +4609,7 @@ impl SkrivDesktopApp {
                                     .outline()
                                     .small()
                                     .h(self.sp(32.))
-                                    .label("Preview sample inbox")
+                                    .label(tr_text("Preview sample inbox"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.load_demo_data(cx);
                                     })),
@@ -4585,7 +4629,7 @@ impl SkrivDesktopApp {
                 .bg(p.bg_canvas)
                 .text_sm()
                 .text_color(p.fg_muted)
-                .child("Select a conversation")
+                .child(tr_text("Select a conversation"))
                 .into_any_element();
         };
         let Some(thread) = self.threads.iter().find(|t| t.id == tid).cloned() else {
@@ -4608,7 +4652,7 @@ impl SkrivDesktopApp {
         let draft_len = self.composer_input.read(cx).value().chars().count();
         let seg_hint = if draft_len > 120 {
             let segs = (draft_len / 153) + 1;
-            Some(format!("{draft_len} chars · {segs} SMS"))
+            Some(tr_fmt("{} chars · {} SMS", &[&draft_len, &segs]))
         } else {
             None
         };
@@ -4845,9 +4889,9 @@ impl SkrivDesktopApp {
                                                                             FontWeight::MEDIUM,
                                                                         )
                                                                         .text_color(p.fg_secondary)
-                                                                        .child(format!(
+                                                                        .child(tr_fmt(
                                                                             "{} people",
-                                                                            participants.len()
+                                                                            &[&participants.len()],
                                                                         )),
                                                                 ),
                                                         )
@@ -4888,9 +4932,9 @@ impl SkrivDesktopApp {
                                                                         ))
                                                                     })
                                                                     .child(if copied {
-                                                                        "Copied"
+                                                                        tr_text("Copied")
                                                                     } else {
-                                                                        "Copy all"
+                                                                        tr_text("Copy all")
                                                                     }),
                                                             )
                                                         }),
@@ -4985,9 +5029,9 @@ impl SkrivDesktopApp {
                                                                                 s.bg(p.bg_surface_hover)
                                                                             })
                                                                             .tooltip(tip(if copied {
-                                                                                "Copied"
+                                                                                tr_text("Copied")
                                                                             } else {
-                                                                                "Copy number"
+                                                                                tr_text("Copy number")
                                                                             }))
                                                                             .on_click(
                                                                                 cx.listener(
@@ -5046,7 +5090,7 @@ impl SkrivDesktopApp {
                                     })
                                     .hover(move |s| s.bg(p.bg_surface_hover))
                                     .focus_visible(focus_ring(p))
-                                    .tooltip(tip_string(format!("Find in conversation ({K_FIND})")))
+                                    .tooltip(tip_string(tr_fmt("Find in conversation ({})", &[&K_FIND])))
                                     .on_click(cx.listener(|this, _, window, cx| {
                                         if this.thread_find_open {
                                             this.close_thread_find(Some(window), cx);
@@ -5113,7 +5157,7 @@ impl SkrivDesktopApp {
                                             })
                                             .focus_visible(focus_ring(p))
                                             .when(!actions_open, |el| {
-                                                el.tooltip(tip("Conversation options"))
+                                                el.tooltip(tip(tr_text("Conversation options")))
                                             })
                                             .on_mouse_down(MouseButton::Left, |_, _, cx| {
                                                 cx.stop_propagation();
@@ -5268,7 +5312,7 @@ impl SkrivDesktopApp {
                                                                 div()
                                                                     .text_xs()
                                                                     .text_color(p.fg_primary)
-                                                                    .child("Mark unread"),
+                                                                    .child(tr_text("Mark unread")),
                                                             ),
                                                     )
                                                     .child(
@@ -5330,9 +5374,9 @@ impl SkrivDesktopApp {
                                                                     .text_xs()
                                                                     .text_color(p.fg_primary)
                                                                     .child(if is_pinned {
-                                                                        "Unpin"
+                                                                        tr_text("Unpin")
                                                                     } else {
-                                                                        "Pin"
+                                                                        tr_text("Pin")
                                                                     }),
                                                             ),
                                                     )
@@ -5399,9 +5443,9 @@ impl SkrivDesktopApp {
                                                                     .text_xs()
                                                                     .text_color(p.fg_primary)
                                                                     .child(if is_muted {
-                                                                        "Unmute"
+                                                                        tr_text("Unmute")
                                                                     } else {
-                                                                        "Mute"
+                                                                        tr_text("Mute")
                                                                     }),
                                                             ),
                                                     )
@@ -5467,9 +5511,9 @@ impl SkrivDesktopApp {
                                                                     .text_xs()
                                                                     .text_color(p.fg_primary)
                                                                     .child(if is_archived {
-                                                                        "Unarchive"
+                                                                        tr_text("Unarchive")
                                                                     } else {
-                                                                        "Archive"
+                                                                        tr_text("Archive")
                                                                     }),
                                                             ),
                                                     )
@@ -5549,9 +5593,9 @@ impl SkrivDesktopApp {
                                                                     })
                                                                     .text_color(p.accent_red)
                                                                     .child(if confirm_del {
-                                                                        "Confirm delete"
+                                                                        tr_text("Confirm delete")
                                                                     } else {
-                                                                        "Delete"
+                                                                        tr_text("Delete")
                                                                     }),
                                                             ),
                                                     ),
@@ -5789,8 +5833,9 @@ impl SkrivDesktopApp {
                                                 .justify_center()
                                                 .hover(move |s| s.bg(p.bg_surface_hover))
                                                 .focus_visible(focus_ring(p))
-                                                .tooltip(tip_string(format!(
-                                                    "Older match ({K_FIND_NEXT} / Enter / ↑)"
+                                                .tooltip(tip_string(tr_fmt(
+                                                    "Older match ({} / Enter / ↑)",
+                                                    &[&K_FIND_NEXT],
                                                 )))
                                                 .on_click(cx.listener(|this, _, window, cx| {
                                                     this.step_thread_find(-1, Some(window), cx);
@@ -5830,8 +5875,9 @@ impl SkrivDesktopApp {
                                                 .justify_center()
                                                 .hover(move |s| s.bg(p.bg_surface_hover))
                                                 .focus_visible(focus_ring(p))
-                                                .tooltip(tip_string(format!(
-                                                    "Newer match ({K_FIND_PREV} / Shift+Enter / ↓)"
+                                                .tooltip(tip_string(tr_fmt(
+                                                    "Newer match ({} / Shift+Enter / ↓)",
+                                                    &[&K_FIND_PREV],
                                                 )))
                                                 .on_click(cx.listener(|this, _, window, cx| {
                                                     this.step_thread_find(1, Some(window), cx);
@@ -5871,7 +5917,7 @@ impl SkrivDesktopApp {
                                                 .justify_center()
                                                 .hover(move |s| s.bg(p.bg_surface_hover))
                                                 .focus_visible(focus_ring(p))
-                                                .tooltip(tip("Close (Esc)"))
+                                                .tooltip(tip(tr_text("Close (Esc)")))
                                                 .on_click(cx.listener(|this, _, window, cx| {
                                                     this.close_thread_find(Some(window), cx);
                                                 }))
@@ -5938,7 +5984,7 @@ impl SkrivDesktopApp {
                                         cx.stop_propagation();
                                     }
                                 }))
-                                .child("↓ Jump to latest"),
+                                .child(tr_text("↓ Jump to latest")),
                         )
                     }),
             )
@@ -6058,7 +6104,7 @@ impl SkrivDesktopApp {
                                                             .text_xs()
                                                             .text_color(rgb(0xFFFFFF))
                                                             .hover(|s| s.bg(rgba(0xDC2626E6)))
-                                                            .tooltip(tip("Remove photo"))
+                                                            .tooltip(tip(tr_text("Remove photo")))
                                                             .on_mouse_down(
                                                                 MouseButton::Left,
                                                                 |_, _, cx| cx.stop_propagation(),
@@ -6172,8 +6218,9 @@ impl SkrivDesktopApp {
                                             .justify_center()
                                             .hover(move |s| s.bg(p.bg_surface_hover))
                                             .focus_visible(focus_ring(p))
-                                            .tooltip(tip_string(format!(
-                                                "Attach photo or file ({K_ATTACH})"
+                                            .tooltip(tip_string(tr_fmt(
+                                                "Attach photo or file ({})",
+                                                &[&K_ATTACH],
                                             )))
                                             .on_click(cx.listener(|this, _, window, cx| {
                                                 this.pick_attachment(window, cx);
@@ -6229,7 +6276,7 @@ impl SkrivDesktopApp {
                                                         .bg(p.bg_surface_hover)
                                                 }
                                             })
-                                            .tooltip(tip("Send message (Enter)"))
+                                            .tooltip(tip(tr_text("Send message (Enter)")))
                                             .on_click(cx.listener(|this, _, window, cx| {
                                                 this.send_current_draft(window, cx);
                                             }))
@@ -6332,7 +6379,7 @@ impl SkrivDesktopApp {
                 let label = path
                     .file_name()
                     .and_then(|s| s.to_str())
-                    .unwrap_or("Attachment")
+                    .unwrap_or(tr_text("Attachment"))
                     .to_string();
                 bubble = bubble.child(
                     div()
@@ -6383,7 +6430,7 @@ impl SkrivDesktopApp {
                         .font_family(MONO_FONT_FAMILY)
                         .text_size(rems(10.5 / 16.))
                         .text_color(p.accent_red)
-                        .child(format!("{} · Failed", format_clock(q.created_at_ms))),
+                        .child(tr_fmt("{} · Failed", &[&format_clock(q.created_at_ms)])),
                 )
                 .child(
                     div()
@@ -6401,7 +6448,7 @@ impl SkrivDesktopApp {
                             });
                             cx.notify();
                         }))
-                        .child("Retry"),
+                        .child(tr_text("Retry")),
                 )
                 .child(
                     div()
@@ -6416,14 +6463,14 @@ impl SkrivDesktopApp {
                             this.reload_from_store(false, cx);
                             cx.notify();
                         }))
-                        .child("Dismiss"),
+                        .child(tr_text("Dismiss")),
                 )
         } else if is_connected {
             div()
                 .font_family(MONO_FONT_FAMILY)
                 .text_size(rems(10.5 / 16.))
                 .text_color(p.fg_muted)
-                .child(format!("{} · Sending…", format_clock(q.created_at_ms)))
+                .child(tr_fmt("{} · Sending…", &[&format_clock(q.created_at_ms)]))
         } else {
             div()
                 .flex()
@@ -6434,7 +6481,7 @@ impl SkrivDesktopApp {
                         .font_family(MONO_FONT_FAMILY)
                         .text_size(rems(10.5 / 16.))
                         .text_color(p.accent_amber)
-                        .child("Queued · will send when connected"),
+                        .child(tr_text("Queued · will send when connected")),
                 )
                 .child(
                     div()
@@ -6449,7 +6496,7 @@ impl SkrivDesktopApp {
                             this.reload_from_store(false, cx);
                             cx.notify();
                         }))
-                        .child("Cancel"),
+                        .child(tr_text("Cancel")),
                 )
         };
 
@@ -6493,10 +6540,10 @@ impl SkrivDesktopApp {
             format_clock(msg.timestamp_ms)
         } else {
             let mark = match msg.status {
-                MessageStatus::Sending => " · Sending…",
+                MessageStatus::Sending => tr_text(" · Sending…"),
                 MessageStatus::Sent => " · ✓",
                 MessageStatus::Delivered => " · ✓✓",
-                MessageStatus::Failed => " · Failed",
+                MessageStatus::Failed => tr_text(" · Failed"),
                 MessageStatus::Received => "",
             };
             format!("{}{mark}", format_clock(msg.timestamp_ms))
@@ -6637,7 +6684,7 @@ impl SkrivDesktopApp {
                         .justify_center()
                         .text_xs()
                         .text_color(p.fg_muted)
-                        .child("Loading photo…"),
+                        .child(tr_text("Loading photo…")),
                 );
                 continue;
             }
@@ -6665,9 +6712,9 @@ impl SkrivDesktopApp {
                     .font_family(MONO_FONT_FAMILY)
                     .text_color(p.fg_primary)
                     .tooltip(tip_string(if is_cached {
-                        format!("Open {label} · Right-click to show in folder")
+                        tr_fmt("Open {} · Right-click to show in folder", &[&label])
                     } else {
-                        format!("Download and open {label}")
+                        tr_fmt("Download and open {}", &[&label])
                     }))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.open_attachment(att_for_click.clone(), cx);
@@ -6693,7 +6740,7 @@ impl SkrivDesktopApp {
                         }),
                     )
                     .child(if loading {
-                        format!("Downloading {label}…")
+                        tr_fmt("Downloading {}…", &[&label])
                     } else if is_cached {
                         format!("↗ {label} · {size_label}")
                     } else {
@@ -6781,9 +6828,9 @@ impl SkrivDesktopApp {
             .when(is_menu_open, |el| el.bg(p.bg_surface_selected))
             .hover(move |s| s.bg(p.bg_surface_hover))
             .tooltip(tip(if msg_copied {
-                "Copied"
+                tr_text("Copied")
             } else {
-                "Message actions"
+                tr_text("Message actions")
             }))
             .on_mouse_down(MouseButton::Left, |_, _, cx| cx.stop_propagation())
             .on_click(cx.listener(move |this, _, _, cx| {
@@ -6901,7 +6948,7 @@ impl SkrivDesktopApp {
                                             div()
                                                 .text_xs()
                                                 .text_color(p.fg_primary)
-                                                .child("Copy image"),
+                                                .child(tr_text("Copy image")),
                                         ),
                                 )
                             })
@@ -6934,7 +6981,7 @@ impl SkrivDesktopApp {
                                             div()
                                                 .text_xs()
                                                 .text_color(p.fg_primary)
-                                                .child("Copy text"),
+                                                .child(tr_text("Copy text")),
                                         ),
                                 )
                             })
@@ -6968,9 +7015,9 @@ impl SkrivDesktopApp {
                                             })
                                             .text_color(p.accent_red)
                                             .child(if confirm_del {
-                                                "Confirm delete"
+                                                tr_text("Confirm delete")
                                             } else {
-                                                "Delete"
+                                                tr_text("Delete")
                                             }),
                                     ),
                             ),
@@ -7063,7 +7110,7 @@ impl SkrivDesktopApp {
                                 .iter()
                                 .map(|s| {
                                     if s == "You" {
-                                        "You".to_string()
+                                        tr_text("You").to_string()
                                     } else {
                                         let resolved = self.resolve_contact_name(s);
                                         if resolved == *s {
@@ -7076,9 +7123,11 @@ impl SkrivDesktopApp {
                                 .collect();
                             let who = if names.is_empty() {
                                 if by_me {
-                                    "You".to_string()
+                                    tr_text("You").to_string()
                                 } else {
-                                    peer_fallback.clone().unwrap_or_else(|| "Someone".to_string())
+                                    peer_fallback
+                                        .clone()
+                                        .unwrap_or_else(|| tr_text("Someone").to_string())
                                 }
                             } else {
                                 names.join(", ")
@@ -7086,7 +7135,7 @@ impl SkrivDesktopApp {
                             let tip_text = if by_me {
                                 format!("{} {}", chip.emoji, who)
                             } else {
-                                format!("{} {} · Click to also react", chip.emoji, who)
+                                tr_fmt("{} {} · Click to also react", &[&chip.emoji, &who])
                             };
                             div()
                                 .id(SharedString::from(format!("rchip-{msg_id}-{ri}")))
@@ -7192,14 +7241,17 @@ impl SkrivDesktopApp {
                                     .text_sm()
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .text_color(p.fg_primary)
-                                    .child("New message"),
+                                    .child(tr_text("New message")),
                             )
                             .when(self.new_recipients.len() > 1, |el| {
                                 el.child(
                                     div()
                                         .text_xs()
                                         .text_color(p.fg_muted)
-                                        .child(format!("· Group MMS ({})", self.new_recipients.len())),
+                                        .child(tr_fmt(
+                                            "· Group MMS ({})",
+                                            &[&self.new_recipients.len()],
+                                        )),
                                 )
                             }),
                     )
@@ -7217,7 +7269,7 @@ impl SkrivDesktopApp {
                             .justify_center()
                             .hover(move |s| s.bg(p.bg_surface_hover))
                             .focus_visible(focus_ring(p))
-                            .tooltip(tip("Cancel (Esc)"))
+                            .tooltip(tip(tr_text("Cancel (Esc)")))
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.composing_new = false;
                                 cx.notify();
@@ -7249,7 +7301,7 @@ impl SkrivDesktopApp {
                             .text_xs()
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(p.fg_muted)
-                            .child("To:"),
+                            .child(tr_text("To:")),
                     )
                     .children(self.new_recipients.iter().enumerate().map(|(idx, r)| {
                         let label = self.resolve_contact_name(r);
@@ -7313,16 +7365,16 @@ impl SkrivDesktopApp {
                             div()
                                 .text_xs()
                                 .text_color(p.fg_secondary)
-                                .child(format!(
+                                .child(tr_fmt(
                                     "You already have a conversation with {}",
-                                    existing.display_name
+                                    &[&existing.display_name],
                                 )),
                         )
                         .child(
                             Button::new("open-existing-thread")
                                 .xsmall()
                                 .outline()
-                                .label("Open conversation →")
+                                .label(tr_text("Open conversation →"))
                                 .on_click(cx.listener(move |this, _, window, cx| {
                                     this.composing_new = false;
                                     this.select_thread(tid, Some(window), cx);
@@ -7355,9 +7407,9 @@ impl SkrivDesktopApp {
                                     .font_weight(FontWeight::MEDIUM)
                                     .text_color(p.fg_muted)
                                     .child(if q.is_empty() {
-                                        "Contacts"
+                                        tr_text("Contacts")
                                     } else {
-                                        "Matching contacts"
+                                        tr_text("Matching contacts")
                                     }),
                             )
                             .children(if matches.is_empty() {
@@ -7367,9 +7419,9 @@ impl SkrivDesktopApp {
                                     .text_xs()
                                     .text_color(p.fg_muted)
                                     .child(if q.is_empty() {
-                                        "Type a phone number above and press Enter."
+                                        tr_text("Type a phone number above and press Enter.")
                                     } else {
-                                        "No matching contacts — press Enter to message this number directly."
+                                        tr_text("No matching contacts — press Enter to message this number directly.")
                                     })
                                     .into_any_element()]
                             } else {
@@ -7467,7 +7519,7 @@ impl SkrivDesktopApp {
                                                         .bg(p.bg_bubble_out)
                                                         .text_xs()
                                                         .text_color(p.accent_blue)
-                                                        .child("Added"),
+                                                        .child(tr_text("Added")),
                                                 )
                                             })
                                             .into_any_element()
@@ -7500,7 +7552,7 @@ impl SkrivDesktopApp {
                                         .text_xs()
                                         .text_color(p.fg_muted)
                                         .truncate()
-                                        .child(format!("Sending to {summary}")),
+                                        .child(tr_fmt("Sending to {}", &[&summary])),
                                 )
                                 .child(
                                     div()
@@ -7531,7 +7583,7 @@ impl SkrivDesktopApp {
                                                 }
                                             },
                                         ))
-                                        .child("+ Add recipient"),
+                                        .child(tr_text("+ Add recipient")),
                                 ),
                         )
                     })
@@ -7582,7 +7634,7 @@ impl SkrivDesktopApp {
                                             s.border_color(p.accent_blue).bg(p.bg_surface_hover)
                                         }
                                     })
-                                    .tooltip(tip("Send message (Enter)"))
+                                    .tooltip(tip(tr_text("Send message (Enter)")))
                                     .on_click(cx.listener(|this, _, window, cx| {
                                         this.send_new_message(window, cx);
                                     }))
@@ -7685,7 +7737,7 @@ impl SkrivDesktopApp {
                                                     .justify_center()
                                                     .hover(move |s| s.bg(p.bg_surface_hover))
                                                     .focus_visible(focus_ring(p))
-                                                    .tooltip(tip("Back (Esc)"))
+                                                    .tooltip(tip(tr_text("Back (Esc)")))
                                                     .on_click(cx.listener(|this, _, window, cx| {
                                                         this.pop_modal(window, cx);
                                                     }))
@@ -7723,9 +7775,9 @@ impl SkrivDesktopApp {
                                         .hover(move |s| s.bg(p.bg_surface_hover))
                                         .focus_visible(focus_ring(p))
                                         .tooltip(tip(if can_back {
-                                            "Close"
+                                            tr_text("Close")
                                         } else {
-                                            "Close (Esc)"
+                                            tr_text("Close (Esc)")
                                         }))
                                         .on_click(cx.listener(|this, _, window, cx| {
                                             this.close_all_modals(Some(window), cx);
@@ -7851,7 +7903,7 @@ impl SkrivDesktopApp {
                                                 div()
                                                     .text_xs()
                                                     .text_color(p.fg_primary)
-                                                    .child("Copy image"),
+                                                    .child(tr_text("Copy image")),
                                             ),
                                     ),
                             )
@@ -7958,7 +8010,7 @@ impl SkrivDesktopApp {
                                                         .text_center()
                                                         .text_xs()
                                                         .text_color(p.fg_muted)
-                                                        .child("No matches")
+                                                        .child(tr_text("No matches"))
                                                         .into_any_element()]
                                                 } else {
                                                     let mut nodes: Vec<AnyElement> = Vec::new();
@@ -8096,7 +8148,7 @@ impl SkrivDesktopApp {
                                         .font_family(MONO_FONT_FAMILY)
                                         .text_size(rems(10.5 / 16.))
                                         .text_color(p.fg_muted)
-                                        .child("↑/↓ select · Enter open · Esc close"),
+                                        .child(tr_text("↑/↓ select · Enter open · Esc close")),
                                 ),
                             ),
                     )
@@ -8108,20 +8160,32 @@ impl SkrivDesktopApp {
                 let zoom_keys = format!("{K_ZOOM_IN} / {K_ZOOM_OUT} / {K_ZOOM_RESET}");
                 let find_step_keys = format!("{K_FIND_NEXT} / {K_FIND_PREV}");
                 let rows: [(String, &str); 14] = [
-                    (K_SEARCH_PAIR.into(), "Global search & jump (chats, messages, commands)"),
-                    (K_FIND.into(), "Find inside current conversation"),
-                    (find_step_keys, "Next / previous match in conversation"),
-                    (K_NEW_MSG.into(), "New message / Group MMS"),
-                    (format!("{K_RESYNC} / F5"), "Resync messages with phone"),
-                    (zoom_keys, "Zoom in / out / reset (80%–150%)"),
-                    ("Tab / Shift+Tab".into(), "Navigate controls (↑/↓/Home/End in chat list)"),
-                    (K_CYCLE_CHAT.into(), "Previous / next conversation"),
-                    (K_THEME.into(), "Cycle System / Light / Dark mode"),
-                    (K_PASTE.into(), "Paste clipboard image or file into composer"),
-                    (K_ATTACH.into(), "Attach photo or media file"),
-                    ("Enter / Shift+Enter".into(), "Send message / insert newline"),
-                    ("PageUp / PageDown".into(), "Scroll conversation history"),
-                    ("Esc".into(), "Go back or close bar, compose view, dialog, or lightbox"),
+                    (
+                        K_SEARCH_PAIR.into(),
+                        tr_text("Global search & jump (chats, messages, commands)"),
+                    ),
+                    (K_FIND.into(), tr_text("Find inside current conversation")),
+                    (find_step_keys, tr_text("Next / previous match in conversation")),
+                    (K_NEW_MSG.into(), tr_text("New message / Group MMS")),
+                    (format!("{K_RESYNC} / F5"), tr_text("Resync messages with phone")),
+                    (zoom_keys, tr_text("Zoom in / out / reset (80%–150%)")),
+                    (
+                        "Tab / Shift+Tab".into(),
+                        tr_text("Navigate controls (↑/↓/Home/End in chat list)"),
+                    ),
+                    (K_CYCLE_CHAT.into(), tr_text("Previous / next conversation")),
+                    (K_THEME.into(), tr_text("Cycle System / Light / Dark mode")),
+                    (
+                        K_PASTE.into(),
+                        tr_text("Paste clipboard image or file into composer"),
+                    ),
+                    (K_ATTACH.into(), tr_text("Attach photo or media file")),
+                    ("Enter / Shift+Enter".into(), tr_text("Send message / insert newline")),
+                    ("PageUp / PageDown".into(), tr_text("Scroll conversation history")),
+                    (
+                        "Esc".into(),
+                        tr_text("Go back or close bar, compose view, dialog, or lightbox"),
+                    ),
                 ];
                 let body = div()
                     .id("sc-scroll")
@@ -8160,7 +8224,7 @@ impl SkrivDesktopApp {
                     }));
                 Some(self.render_modal_shell(
                     "shortcuts-backdrop",
-                    "Keyboard Shortcuts",
+                    tr_text("Keyboard Shortcuts"),
                     self.sp(460.),
                     body,
                     p,
@@ -8193,21 +8257,27 @@ impl SkrivDesktopApp {
                     ConnectionState::Connected { direct, rtt_ms, .. } => {
                         let rtt = rtt_ms.map(|ms| format!(" · {ms} ms")).unwrap_or_default();
                         if *direct {
-                            (p.accent_green, format!("Direct P2P{rtt}{batt}"))
+                            (
+                                p.accent_green,
+                                tr_fmt("Direct P2P{}{}", &[&rtt, &batt]),
+                            )
                         } else {
-                            (p.accent_amber, format!("Relayed (E2E){rtt}{batt}"))
+                            (
+                                p.accent_amber,
+                                tr_fmt("Relayed (E2E){}{}", &[&rtt, &batt]),
+                            )
                         }
                     }
-                    ConnectionState::Connecting => (p.accent_amber, "Connecting…".into()),
+                    ConnectionState::Connecting => (p.accent_amber, tr_text("Connecting…").into()),
                     ConnectionState::Offline { .. } => (
                         p.accent_red,
                         if is_direct_only {
-                            "Offline · Local only".into()
+                            tr_text("Offline · Local only").into()
                         } else {
-                            "Offline".into()
+                            tr_text("Offline").into()
                         },
                     ),
-                    ConnectionState::Unpaired => (p.fg_muted, "Not paired".into()),
+                    ConnectionState::Unpaired => (p.fg_muted, tr_text("Not paired").into()),
                 };
 
                 let general_section = div()
@@ -8220,7 +8290,7 @@ impl SkrivDesktopApp {
                             .font_family(MONO_FONT_FAMILY)
                             .text_size(rems(10.5 / 16.))
                             .text_color(p.fg_muted)
-                            .child("GENERAL"),
+                            .child(tr_text("GENERAL")),
                     )
                     .child(
                         div()
@@ -8244,7 +8314,7 @@ impl SkrivDesktopApp {
                                             .text_xs()
                                             .font_weight(FontWeight::MEDIUM)
                                             .text_color(p.fg_primary)
-                                            .child("Appearance"),
+                                            .child(tr_text("Appearance")),
                                     )
                                     .child(
                                         div()
@@ -8329,7 +8399,7 @@ impl SkrivDesktopApp {
                                             .text_xs()
                                             .font_weight(FontWeight::MEDIUM)
                                             .text_color(p.fg_primary)
-                                            .child("Text size"),
+                                            .child(tr_text("Text size")),
                                     )
                                     .child(
                                         div()
@@ -8361,8 +8431,9 @@ impl SkrivDesktopApp {
                                                         }
                                                     })
                                                     .focus_visible(focus_ring(p))
-                                                    .tooltip(tip_string(format!(
-                                                        "Zoom out ({K_ZOOM_OUT})"
+                                                    .tooltip(tip_string(tr_fmt(
+                                                        "Zoom out ({})",
+                                                        &[&K_ZOOM_OUT],
                                                     )))
                                                     .text_xs()
                                                     .font_family(MONO_FONT_FAMILY)
@@ -8402,8 +8473,9 @@ impl SkrivDesktopApp {
                                                     .border_color(gpui_kit::transparent_black())
                                                     .hover(move |s| s.bg(p.bg_surface_hover))
                                                     .focus_visible(focus_ring(p))
-                                                    .tooltip(tip_string(format!(
-                                                        "Reset to 100% ({K_ZOOM_RESET})"
+                                                    .tooltip(tip_string(tr_fmt(
+                                                        "Reset to 100% ({})",
+                                                        &[&K_ZOOM_RESET],
                                                     )))
                                                     .font_family(MONO_FONT_FAMILY)
                                                     .text_xs()
@@ -8443,8 +8515,9 @@ impl SkrivDesktopApp {
                                                         }
                                                     })
                                                     .focus_visible(focus_ring(p))
-                                                    .tooltip(tip_string(format!(
-                                                        "Zoom in ({K_ZOOM_IN})"
+                                                    .tooltip(tip_string(tr_fmt(
+                                                        "Zoom in ({})",
+                                                        &[&K_ZOOM_IN],
                                                     )))
                                                     .text_xs()
                                                     .font_family(MONO_FONT_FAMILY)
@@ -8510,13 +8583,13 @@ impl SkrivDesktopApp {
                                                     .text_xs()
                                                     .font_weight(FontWeight::MEDIUM)
                                                     .text_color(p.fg_primary)
-                                                    .child("Notifications"),
+                                                    .child(tr_text("Notifications")),
                                             )
                                             .child(
                                                 div()
                                                     .text_size(rems(11. / 16.))
                                                     .text_color(p.fg_muted)
-                                                    .child("Desktop alerts for incoming messages"),
+                                                    .child(tr_text("Desktop alerts for incoming messages")),
                                             ),
                                     )
                                     .child(
@@ -8559,22 +8632,28 @@ impl SkrivDesktopApp {
                                 );
                                 let (btn_label, btn_primary) =
                                     if updater::requires_manual_download(&up_status) {
-                                        ("Download ↗", false)
+                                        (tr_text("Download ↗"), false)
                                     } else {
                                         match &up_status {
-                                            UpdateStatus::Checking => ("Checking…", false),
-                                            UpdateStatus::Installing => ("Installing…", false),
+                                            UpdateStatus::Checking => {
+                                                (tr_text("Checking…"), false)
+                                            }
+                                            UpdateStatus::Installing => {
+                                                (tr_text("Installing…"), false)
+                                            }
                                             UpdateStatus::Available(_) => {
                                                 if updater::can_self_update() {
-                                                    ("Update", true)
+                                                    (tr_text("Update"), true)
                                                 } else {
-                                                    ("Download ↗", false)
+                                                    (tr_text("Download ↗"), false)
                                                 }
                                             }
-                                            UpdateStatus::Downloading { .. } => ("Cancel", false),
-                                            UpdateStatus::Staged(_) => ("Restart", true),
-                                            UpdateStatus::Errored(_) => ("Retry", false),
-                                            _ => ("Check", false),
+                                            UpdateStatus::Downloading { .. } => {
+                                                (tr_text("Cancel"), false)
+                                            }
+                                            UpdateStatus::Staged(_) => (tr_text("Restart"), true),
+                                            UpdateStatus::Errored(_) => (tr_text("Retry"), false),
+                                            _ => (tr_text("Check"), false),
                                         }
                                     };
                                 div()
@@ -8596,7 +8675,7 @@ impl SkrivDesktopApp {
                                                     .text_xs()
                                                     .font_weight(FontWeight::MEDIUM)
                                                     .text_color(p.fg_primary)
-                                                    .child("Updates"),
+                                                    .child(tr_text("Updates")),
                                             )
                                             .child(
                                                 div()
@@ -8658,15 +8737,15 @@ impl SkrivDesktopApp {
                                                     .text_xs()
                                                     .font_weight(FontWeight::MEDIUM)
                                                     .text_color(p.fg_primary)
-                                                    .child("Check for updates"),
+                                                    .child(tr_text("Check for updates")),
                                             )
                                             .child(
                                                 div()
                                                     .text_size(rems(11. / 16.))
                                                     .text_color(p.fg_muted)
-                                                    .child(
+                                                    .child(tr_text(
                                                         "Daily GitHub check · no identifiers sent",
-                                                    ),
+                                                    )),
                                             ),
                                     )
                                     .child(
@@ -8730,7 +8809,7 @@ impl SkrivDesktopApp {
                                                     .text_xs()
                                                     .font_weight(FontWeight::MEDIUM)
                                                     .text_color(p.fg_primary)
-                                                    .child("Keyboard shortcuts"),
+                                                    .child(tr_text("Keyboard shortcuts")),
                                             ),
                                     )
                                     .child(
@@ -8773,7 +8852,7 @@ impl SkrivDesktopApp {
                                                         .font_family(MONO_FONT_FAMILY)
                                                         .text_size(rems(10.5 / 16.))
                                                         .text_color(p.fg_muted)
-                                                        .child("SYNC"),
+                                                        .child(tr_text("SYNC")),
                                                 )
                                                 .child(
                                                     div()
@@ -8893,8 +8972,9 @@ impl SkrivDesktopApp {
                                                                                     .focus_visible(
                                                                                         focus_ring(p),
                                                                                     )
-                                                                                    .tooltip(tip_string(format!(
-                                                                                        "Resync messages from phone ({K_RESYNC})",
+                                                                                    .tooltip(tip_string(tr_fmt(
+                                                                                        "Resync messages from phone ({})",
+                                                                                        &[&K_RESYNC],
                                                                                     )))
                                                                                     .on_click(
                                                                                         cx.listener(
@@ -8962,9 +9042,9 @@ impl SkrivDesktopApp {
                                                                                             .focus_visible(
                                                                                                 focus_ring(p),
                                                                                             )
-                                                                                            .tooltip(tip(
+                                                                                            .tooltip(tip(tr_text(
                                                                                                 "Unpair phone",
-                                                                                            ))
+                                                                                            )))
                                                                                             .on_click(
                                                                                                 cx.listener(
                                                                                                     |this,
@@ -9009,7 +9089,7 @@ impl SkrivDesktopApp {
                                                                                         .xsmall()
                                                                                         .danger()
                                                                                         .label(
-                                                                                            "Unpair",
+                                                                                            tr_text("Unpair"),
                                                                                         )
                                                                                         .on_click(
                                                                                             cx.listener(
@@ -9095,7 +9175,7 @@ impl SkrivDesktopApp {
                                                                                     p.fg_primary,
                                                                                 )
                                                                                 .child(
-                                                                                    "Local / Direct only",
+                                                                                    tr_text("Local / Direct only"),
                                                                                 ),
                                                                         )
                                                                         .child(
@@ -9105,7 +9185,7 @@ impl SkrivDesktopApp {
                                                                                     p.fg_muted,
                                                                                 )
                                                                                 .child(
-                                                                                    "Never use relays — direct P2P only",
+                                                                                    tr_text("Never use relays — direct P2P only"),
                                                                                 ),
                                                                         ),
                                                                 )
@@ -9204,7 +9284,7 @@ impl SkrivDesktopApp {
                                                                                     p.fg_primary,
                                                                                 )
                                                                                 .child(
-                                                                                    "Relay status",
+                                                                                    tr_text("Relay status"),
                                                                                 ),
                                                                         )
                                                                         .child(
@@ -9240,7 +9320,7 @@ impl SkrivDesktopApp {
                                                                                 .text_color(
                                                                                     p.fg_secondary,
                                                                                 )
-                                                                                .child("Open ↗"),
+                                                                                .child(tr_text("Open ↗")),
                                                                         ),
                                                                 ),
                                                         ),
@@ -9281,9 +9361,9 @@ impl SkrivDesktopApp {
                                                                         vec![div()
                                                                             .id("qr-settings-zoom")
                                                                             .cursor_pointer()
-                                                                            .tooltip(tip(
+                                                                            .tooltip(tip(tr_text(
                                                                                 "Click to enlarge QR",
-                                                                            ))
+                                                                            )))
                                                                             .on_click(cx.listener(
                                                                                 move |this, _, _, cx| {
                                                                                     this.lightbox_path =
@@ -9305,7 +9385,7 @@ impl SkrivDesktopApp {
                                                                             .text_color(rgb(
                                                                                 0x444444,
                                                                             ))
-                                                                            .child("Generating QR…")
+                                                                            .child(tr_text("Generating QR…"))
                                                                             .into_any_element()]
                                                                     }),
                                                             )
@@ -9314,7 +9394,7 @@ impl SkrivDesktopApp {
                                                                     .text_xs()
                                                                     .text_color(p.fg_muted)
                                                                     .child(
-                                                                        "Scan in Skriv on Kompakt → Desktop Sync",
+                                                                        tr_text("Scan in Skriv on Kompakt → Desktop Sync"),
                                                                     ),
                                                             ),
                                                     )
@@ -9337,9 +9417,9 @@ impl SkrivDesktopApp {
                                                                     .h(self.sp(32.))
                                                                     .disabled(self.pairing_busy)
                                                                     .label(if self.pairing_busy {
-                                                                        "Pairing…"
+                                                                        tr_text("Pairing…")
                                                                     } else {
-                                                                        "Pair"
+                                                                        tr_text("Pair")
                                                                     })
                                                                     .on_click(cx.listener(
                                                                         |this, _, window, cx| {
@@ -9431,10 +9511,9 @@ impl SkrivDesktopApp {
                                                                         .text_color(p.fg_primary)
                                                                 })
                                                                 .focus_visible(focus_ring(p))
-                                                                .tooltip(tip(concat!(
-                                                                    "View v",
-                                                                    env!("CARGO_PKG_VERSION"),
-                                                                    " release notes"
+                                                                .tooltip(tip_string(tr_fmt(
+                                                                    "View v{} release notes",
+                                                                    &[&env!("CARGO_PKG_VERSION")],
                                                                 )))
                                                                 .font_family(MONO_FONT_FAMILY)
                                                                 .text_size(rems(10.5 / 16.))
@@ -9486,9 +9565,9 @@ impl SkrivDesktopApp {
                                                         .hover(move |s| s.bg(p.bg_surface_hover))
                                                         .focus_visible(focus_ring(p))
                                                         .tooltip(tip(if id_copied {
-                                                            "Copied"
+                                                            tr_text("Copied")
                                                         } else {
-                                                            "Click to copy desktop ID"
+                                                            tr_text("Click to copy desktop ID")
                                                         }))
                                                         .flex()
                                                         .items_center()
@@ -9536,7 +9615,7 @@ impl SkrivDesktopApp {
                                         );
                 Some(self.render_modal_shell(
                     "modal-backdrop",
-                    "Settings",
+                    tr_text("Settings"),
                     self.sp(if paired { 460. } else { 476. }),
                     body,
                     p,
@@ -9653,26 +9732,33 @@ impl Render for SkrivDesktopApp {
                             {
                                 Some((
                                     Some(v.to_string()),
-                                    format!("Skriv v{v} available"),
+                                    tr_fmt("Skriv v{} available", &[&v]),
                                     if updater::can_self_update() {
-                                        Some(("Update", true, false))
+                                        Some((tr_text("Update"), true, false))
                                     } else {
-                                        Some(("Download ↗", false, false))
+                                        Some((tr_text("Download ↗"), false, false))
                                     },
                                     true,
                                 ))
                             }
                             UpdateStatus::Downloading { downloaded, total } => {
                                 let label = match updater::progress_percent(downloaded, total) {
-                                    Some(pct) => format!("Downloading update… {pct}%"),
-                                    None => "Downloading update…".to_string(),
+                                    Some(pct) => {
+                                        tr_fmt("Downloading update… {}%", &[&pct])
+                                    }
+                                    None => tr_text("Downloading update…").to_string(),
                                 };
-                                Some((avail_ver, label, Some(("Cancel", false, false)), false))
+                                Some((
+                                    avail_ver,
+                                    label,
+                                    Some((tr_text("Cancel"), false, false)),
+                                    false,
+                                ))
                             }
                             UpdateStatus::Installing => Some((
                                 avail_ver,
-                                "Verifying & installing…".to_string(),
-                                Some(("Installing…", false, true)),
+                                tr_text("Verifying & installing…").to_string(),
+                                Some((tr_text("Installing…"), false, true)),
                                 false,
                             )),
                             UpdateStatus::Staged(v)
@@ -9681,8 +9767,8 @@ impl Render for SkrivDesktopApp {
                             {
                                 Some((
                                     Some(v.to_string()),
-                                    format!("Skriv v{v} ready"),
-                                    Some(("Restart", true, false)),
+                                    tr_fmt("Skriv v{} ready", &[&v]),
+                                    Some((tr_text("Restart"), true, false)),
                                     true,
                                 ))
                             }
@@ -9752,7 +9838,7 @@ impl Render for SkrivDesktopApp {
                                                         }
                                                     },
                                                 ))
-                                                .child("Notes ↗"),
+                                                .child(tr_text("Notes ↗")),
                                         )
                                         .when_some(ver_dismiss, |pill, vd| {
                                             pill.child(
@@ -9852,16 +9938,16 @@ fn notification_body_for_message(msg: &Message) -> String {
     if let Some(att) = msg.attachments.first() {
         if att.mime_type.starts_with("image/") {
             if msg.attachments.len() > 1 {
-                return format!("Sent {} photos", msg.attachments.len());
+                return tr_fmt("Sent {} photos", &[&msg.attachments.len()]);
             }
-            return "Sent a photo".to_string();
+            return tr_text("Sent a photo").to_string();
         }
         if let Some(ref name) = att.filename {
-            return format!("Sent {name}");
+            return tr_fmt("Sent {}", &[name]);
         }
-        return "Sent an attachment".to_string();
+        return tr_text("Sent an attachment").to_string();
     }
-    "New message".to_string()
+    tr_text("New message").to_string()
 }
 
 fn format_phone_display(raw: &str) -> String {
@@ -10327,6 +10413,8 @@ fn format_short_time(ts_ms: i64) -> String {
     let now = Local::now();
     if dt.date_naive() == now.date_naive() {
         dt.format("%H:%M").to_string()
+    } else if crate::i18n::lang() == Lang::De {
+        dt.format("%d.%m.").to_string()
     } else {
         dt.format("%b %d").to_string()
     }
@@ -10347,9 +10435,11 @@ fn format_date_header(ts_ms: i64) -> String {
     let today = Local::now().date_naive();
     let d = dt.date_naive();
     if d == today {
-        "Today".to_string()
+        tr_text("Today").to_string()
     } else if d == today - ChronoDuration::days(1) {
-        "Yesterday".to_string()
+        tr_text("Yesterday").to_string()
+    } else if crate::i18n::lang() == Lang::De {
+        dt.format("%d.%m.%Y").to_string()
     } else {
         dt.format("%a, %b %d").to_string()
     }
